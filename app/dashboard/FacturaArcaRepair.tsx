@@ -11,8 +11,8 @@
 // ============================================================
 
 import { useState } from 'react'
-import { X, Loader2, Printer, Plus, Trash2, Search, CheckCircle2, AlertCircle } from 'lucide-react'
-import { imprimirFacturaArca, formatMoney, fFecha } from '@/lib/factura-arca-print'
+import { X, Loader2, Printer, Plus, Trash2, Search, CheckCircle2, AlertCircle, MessageCircle } from 'lucide-react'
+import { imprimirFacturaArca, formatMoney, fFecha, pdfFacturaArca, nombreArchivoFactura, telWhatsapp, textoWhatsappFactura } from '@/lib/factura-arca-print'
 
 export type RepairParaFactura = {
   code: string
@@ -100,6 +100,35 @@ export default function FacturaArcaRepair({
   const [emitiendo, setEmitiendo] = useState(false)
   const [error, setError] = useState('')
   const [emitida, setEmitida] = useState<any>(null)
+  const [enviandoWA, setEnviandoWA] = useState(false)
+
+  // NUEVO: mandar la factura por WhatsApp (PDF con formato ARCA y QR)
+  async function enviarWhatsapp(v: any) {
+    const f = datosReimpresion(v)
+    const texto = textoWhatsappFactura(f)
+    const tel = telWhatsapp(cliente?.phone)
+    const waUrl = `https://wa.me/${tel}?text=${encodeURIComponent(texto)}`
+    setEnviandoWA(true)
+    try {
+      const pdf = await pdfFacturaArca(f)
+      const nombre = nombreArchivoFactura(f)
+      const file = new File([pdf.output('blob')], nombre, { type: 'application/pdf' })
+      // En el celular: menú para compartir el PDF directo a WhatsApp
+      const nav = navigator as Navigator & { canShare?: (d: ShareData) => boolean }
+      if (nav.canShare && nav.canShare({ files: [file] })) {
+        try { await nav.share({ files: [file], text: texto, title: nombre } as ShareData) } catch { /* canceló */ }
+        return
+      }
+      // En la computadora: se descarga el PDF y se abre el chat con el texto
+      pdf.save(nombre)
+      window.open(waUrl, '_blank')
+      alert('Se descargó el PDF de la factura. Adjuntalo en el chat de WhatsApp que se abrió (ícono del clip 📎).')
+    } catch {
+      window.open(waUrl, '_blank')
+    } finally {
+      setEnviandoWA(false)
+    }
+  }
 
   const requiereFechas = concepto === 2 || concepto === 3
   const total = items.reduce((s, i) => s + (Number(i.cantidad) || 0) * (Number(i.precioUnitario) || 0), 0)
@@ -228,6 +257,11 @@ export default function FacturaArcaRepair({
               <a href="/facturas.html" target="_blank" rel="noopener" className="px-4 py-2 rounded-lg text-sm bg-gray-800 text-gray-200 hover:bg-gray-700">
                 Historial / Nota de crédito
               </a>
+              <button onClick={() => enviarWhatsapp(fact)} disabled={enviandoWA}
+                title={cliente?.phone ? `Enviar a ${cliente.phone}` : 'Elegís el contacto en WhatsApp'}
+                className="px-4 py-2 rounded-lg text-sm font-semibold bg-emerald-700 hover:bg-emerald-600 disabled:opacity-60 text-white flex items-center gap-2">
+                {enviandoWA ? <Loader2 className="w-4 h-4 animate-spin" /> : <MessageCircle className="w-4 h-4" />} WhatsApp
+              </button>
               <button onClick={() => imprimirFacturaArca(datosReimpresion(fact))}
                 className="px-4 py-2 rounded-lg text-sm font-semibold bg-green-600 hover:bg-green-500 text-white flex items-center gap-2">
                 <Printer className="w-4 h-4" /> {emitida ? 'Imprimir' : 'Reimprimir'}

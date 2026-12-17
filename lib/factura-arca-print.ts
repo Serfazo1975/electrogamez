@@ -52,10 +52,9 @@ function qrArca(f: any): string {
 }
 
 // Abre el comprobante en formato legal ARCA, con QR real
-export function imprimirFacturaArca(f: any) {
-  const w = window.open('', '_blank', 'width=850,height=1000');
-  if (!w) return;
-
+// Arma el HTML completo del comprobante. Con qrImg (imagen ya generada) no
+// depende del script externo del QR: se usa para armar el PDF de WhatsApp.
+function htmlFacturaArca(f: any, qrImg?: string): string {
   const urlQR = qrArca(f);
   const filas = (f.itemsEmitidos || [])
     .map((it: ItemImpresion) =>
@@ -80,8 +79,8 @@ export function imprimirFacturaArca(f: any) {
        </div>`
     : '';
 
-  w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Factura C ${String(f.ptoVta).padStart(5,'0')}-${String(f.cbteNro).padStart(8,'0')}</title>
-  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"><\/script>
+  return (`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Factura C ${String(f.ptoVta).padStart(5,'0')}-${String(f.cbteNro).padStart(8,'0')}</title>
+  ${qrImg ? '' : '<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"><\/script>'}
   <style>
     *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,Helvetica,sans-serif;color:#000}
     html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -167,7 +166,7 @@ export function imprimirFacturaArca(f: any) {
     </div>
     <div class="leyenda">"${EMISOR.leyenda}"</div>
     <div class="pie">
-      <div class="qr" id="qrbox"></div>
+      <div class="qr" id="qrbox">${qrImg ? `<img src="${qrImg}" width="90" height="90" alt="QR ARCA">` : ''}</div>
       <div>
         <div class="arca">ARCA</div>
         <div class="arca-sub">AGENCIA DE RECAUDACIÓN Y CONTROL ADUANERO</div>
@@ -181,9 +180,71 @@ export function imprimirFacturaArca(f: any) {
       </div>
     </div>
   </div>
-  <script>
+  ${qrImg ? '' : `<script>
     new QRCode(document.getElementById("qrbox"), { text: ${JSON.stringify(urlQR)}, width: 90, height: 90, correctLevel: QRCode.CorrectLevel.M });
-  <\/script>
+  <\/script>`}
   </body></html>`);
+}
+
+export function imprimirFacturaArca(f: any) {
+  const w = window.open('', '_blank', 'width=850,height=1000');
+  if (!w) return;
+  w.document.write(htmlFacturaArca(f));
   w.document.close();
+}
+
+export const nombreArchivoFactura = (f: any) =>
+  `FacturaC-${String(f.ptoVta).padStart(5, '0')}-${String(f.cbteNro).padStart(8, '0')}.pdf`;
+
+// NUEVO: la misma factura (formato ARCA + QR) convertida a PDF, para mandarla por WhatsApp.
+// Se dibuja en un marco oculto para no mezclar sus estilos con los del panel.
+export async function pdfFacturaArca(f: any) {
+  const [{ default: html2canvas }, { default: jsPDF }, QR] = await Promise.all([
+    import('html2canvas'), import('jspdf'), import('qrcode'),
+  ]);
+  const qrImg = await QR.toDataURL(qrArca(f), { width: 180, margin: 0, errorCorrectionLevel: 'M' });
+  const frame = document.createElement('iframe');
+  frame.style.cssText = 'position:fixed;left:-10000px;top:0;width:850px;height:1200px;border:0;';
+  document.body.appendChild(frame);
+  try {
+    const d = frame.contentDocument!;
+    d.open(); d.write(htmlFacturaArca(f, qrImg)); d.close();
+    const img = d.querySelector('#qrbox img') as HTMLImageElement | null;
+    if (img && !img.complete) await new Promise(r => { img.onload = r; img.onerror = r; });
+    const hoja = d.querySelector('.hoja') as HTMLElement;
+    const canvas = await html2canvas(hoja, { scale: 2, backgroundColor: '#ffffff', logging: false });
+    const pdf = new jsPDF({ unit: 'mm', format: 'a4' });
+    const margin = 10;
+    const w = pdf.internal.pageSize.getWidth() - margin * 2;
+    const h = (canvas.height * w) / canvas.width;
+    pdf.addImage(canvas.toDataURL('image/jpeg', 0.95), 'JPEG', margin, margin, w, Math.min(h, pdf.internal.pageSize.getHeight() - margin * 2));
+    return pdf;
+  } finally {
+    frame.remove();
+  }
+}
+
+// Teléfono para wa.me (Argentina): 2966123456 → 5492966123456
+export function telWhatsapp(tel?: string) {
+  let d = String(tel || '').replace(/\D/g, '');
+  if (!d) return '';
+  if (d.startsWith('00')) d = d.slice(2);
+  if (d.startsWith('54')) return d;
+  if (d.startsWith('0')) d = d.slice(1);
+  return d.length === 10 ? '549' + d : d;
+}
+
+export function textoWhatsappFactura(f: any) {
+  const nro = `${String(f.ptoVta).padStart(5, '0')}-${String(f.cbteNro).padStart(8, '0')}`;
+  return [
+    `*${EMISOR.fantasia}*`,
+    `Hola ${f.clienteNombre || ''}, te enviamos tu *Factura C N° ${nro}*.`,
+    `Fecha: ${fFecha(f.fechaCbte)}`,
+    `*Total: $ ${formatMoney(f.total)}*`,
+    `CAE: ${f.cae} (vto. ${fFecha(f.caeVto)})`,
+    '',
+    `Verificala en ARCA: ${qrArca(f)}`,
+    '',
+    '¡Gracias por tu confianza!',
+  ].join('\n');
 }
