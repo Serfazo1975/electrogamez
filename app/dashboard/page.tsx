@@ -8,10 +8,11 @@ import {
   Clock, CheckCircle2, AlertCircle, Gamepad2, Monitor,
   Laptop, ChevronRight, Bell, Settings, Menu, X,
   FileText, Receipt, ClipboardList,
-  Download, Trash2, Edit3, ExternalLink, Star
+  Download, Trash2, Edit3, ExternalLink, Star, Landmark
 } from 'lucide-react'
 import Documento, { DocData } from './Documento'
 import Comprobante, { ReceiptData } from './Comprobante'
+import FacturaArcaRepair from './FacturaArcaRepair'
 
 // ── Tipos ─────────────────────────────────────────────────────────────────────
 
@@ -257,6 +258,17 @@ export default function DashboardPage() {
 
   // Documento (presupuesto / factura C)
   const [doc, setDoc] = useState<DocData | null>(null)
+
+  // NUEVO: Factura C real en ARCA desde la fila de la reparación (emitir / reimprimir)
+  const [arcaRepair, setArcaRepair] = useState<Repair | null>(null)
+  const [facturasRep, setFacturasRep] = useState<Record<string, any>>({})
+  useEffect(() => {
+    if (!dbOn) return
+    fetch('/api/facturas/reparacion', { credentials: 'include', cache: 'no-store' })
+      .then(r => r.ok ? r.json() : null)
+      .then(d => { if (d?.vinculos) setFacturasRep(d.vinculos) })
+      .catch(() => { /* sin datos: los botones funcionan igual */ })
+  }, [dbOn])
 
   // Filtro por estado de pago + edición de reparaciones
   const [showFilter, setShowFilter] = useState(false)
@@ -837,9 +849,15 @@ export default function DashboardPage() {
                                 className="p-1.5 rounded-lg text-gray-400 hover:text-blue-400 hover:bg-blue-900/30 transition-colors">
                                 <FileText className="w-4 h-4" />
                               </button>
-                              <button onClick={() => openDoc('factura', r)} title="Factura C"
+                              <button onClick={() => openDoc('factura', r)} title="Factura C (borrador manual, sin CAE)"
                                 className="p-1.5 rounded-lg text-gray-400 hover:text-green-400 hover:bg-green-900/30 transition-colors">
                                 <Receipt className="w-4 h-4" />
+                              </button>
+                              {/* NUEVO: emitir en ARCA / reimprimir la Factura C de esta reparación */}
+                              <button onClick={() => setArcaRepair(r)}
+                                title={facturasRep[r.code] ? `Reimprimir Factura C ARCA ${facturasRep[r.code].numero}` : 'Emitir Factura C en ARCA e imprimir'}
+                                className={`p-1.5 rounded-lg transition-colors ${facturasRep[r.code] ? 'text-green-400 bg-green-900/30 hover:bg-green-900/50' : 'text-gray-400 hover:text-emerald-400 hover:bg-emerald-900/30'}`}>
+                                <Landmark className="w-4 h-4" />
                               </button>
                             </div>
                           </td>
@@ -1281,6 +1299,17 @@ export default function DashboardPage() {
 
       {/* ── DOCUMENTO (presupuesto / factura C) ── */}
       {doc && <Documento data={doc} onClose={() => setDoc(null)} />}
+
+      {/* ── NUEVO: FACTURA C EN ARCA DESDE LA REPARACIÓN ── */}
+      {arcaRepair && (
+        <FacturaArcaRepair
+          repair={arcaRepair}
+          cliente={clients.find(c => c.name === arcaRepair.client)}
+          vinculo={facturasRep[arcaRepair.code]}
+          onClose={() => setArcaRepair(null)}
+          onEmitida={(code, datos) => setFacturasRep(prev => ({ ...prev, [code]: datos }))}
+        />
+      )}
 
       {/* ── COMPROBANTE DE RECEPCIÓN ── */}
       {receipt && <Comprobante data={receipt} onClose={() => setReceipt(null)} />}
