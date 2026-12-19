@@ -640,7 +640,11 @@ function filaPre(p, i) {
     </div>
     <div class="rd">${tablaItems(p.items)}
       ${p.notas ? `<p style="margin-top:8px;color:var(--g400)">${esc(p.notas)}</p>` : ''}
-      <div class="acts"><button class="ab o" onclick="reimprimirPresupuesto(${i})">🖨️ Reimprimir</button></div>
+      ${p.equipo ? `<p style="margin-top:6px"><b>Equipo:</b> ${esc(p.equipo)}</p>` : ''}
+      ${p.fotos ? `<p style="margin-top:4px;color:var(--g400)">📷 ${p.fotos} foto(s)</p>` : ''}
+      ${p.editado ? `<p style="margin-top:4px;color:var(--g400)">✏️ Editado el ${esc(p.editado)}</p>` : ''}
+      <div class="acts"><button class="ab o" onclick="reimprimirPresupuesto(${i})">🖨️ Reimprimir</button>
+        <a class="ab" href="/admin/presupuesto?editar=${encodeURIComponent(p.numero)}">✏️ Editar (texto / fotos)</a></div>
     </div>
   </div>`;
 }
