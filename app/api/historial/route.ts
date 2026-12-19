@@ -62,6 +62,7 @@ function perteneceA(doc: any, cli: any) {
 // ── GET ──────────────────────────────────────────────────────
 //   /api/historial?resumen=1        → { [clientId]: { presupuestos, facturas } }
 //   /api/historial?clientId=XXXX    → ficha completa del cliente
+//   /api/historial?presupuesto=P-…  → NUEVO: un presupuesto completo (con fotos) para editarlo
 export async function GET(req: NextRequest) {
   if (!(await esAdmin())) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
   if (!dbReady()) return NextResponse.json({ error: 'no-db' }, { status: 503 })
@@ -71,13 +72,33 @@ export async function GET(req: NextRequest) {
     const url = new URL(req.url)
     const clientId = url.searchParams.get('clientId')
 
+    // NUEVO: traer un presupuesto ya generado (con sus fotos) para editarlo
+    const nroPres = url.searchParams.get('presupuesto')
+    if (nroPres) {
+      const filas: any[] = await prisma.$queryRawUnsafe(
+        `SELECT id, numero, cliente_id, nombre, telefono, cuit, total::float AS total,
+                items, notas, extra, creado
+         FROM cliente_documentos WHERE tipo = 'presupuesto' AND numero = $1 LIMIT 1`,
+        nroPres
+      )
+      const d = filas[0]
+      if (!d) return NextResponse.json({ error: 'Presupuesto no encontrado' }, { status: 404 })
+      return NextResponse.json({
+        id: d.id, numero: d.numero, clienteId: d.cliente_id || '', nombre: d.nombre || '',
+        telefono: d.telefono || '', cuit: d.cuit || '', total: Number(d.total) || 0,
+        items: Array.isArray(d.items) ? d.items : [], notas: d.notas || '',
+        extra: d.extra && typeof d.extra === 'object' ? d.extra : {},
+        creado: d.creado ? new Date(d.creado).toISOString() : null,
+      })
+    }
+
     // Clientes con sus datos extra (cuit)
     const clientes: any[] = await prisma.$queryRawUnsafe(
       `SELECT id, name, phone, email, address, cuit, "condIva" FROM "Client"`
     )
     const docs: any[] = await prisma.$queryRawUnsafe(
       `SELECT id, tipo, numero, cliente_id, nombre, telefono, cuit,
-              total::float AS total, items, notas, extra, creado
+              total::float AS total, items, notas, (extra - 'imagenes') AS extra, creado
        FROM cliente_documentos ORDER BY creado DESC LIMIT 5000`
     )
     let facturas: any[] = []
@@ -143,6 +164,10 @@ export async function GET(req: NextRequest) {
         items: Array.isArray(d.items) ? d.items : [],
         notas: d.notas || '',
         origen: d.extra?.origen || '',
+        // NUEVO: datos para mostrar en la ficha (las fotos no viajan acá)
+        equipo: d.extra?.equipo || '',
+        fotos: Number(d.extra?.fotos) || 0,
+        editado: d.extra?.editado || '',
       }))
 
     return NextResponse.json({

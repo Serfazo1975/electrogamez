@@ -35,6 +35,11 @@ export default function PresupuestoPage() {
   const [clienteId, setClienteId] = useState('');
   const [cuitCliente, setCuitCliente] = useState('');
   const [guardado, setGuardado] = useState('');
+  // NUEVO: edición de un presupuesto ya generado (/admin/presupuesto?editar=P-...)
+  const [editando, setEditando] = useState<string | null>(null);
+  const [fechaOriginal, setFechaOriginal] = useState<Date | null>(null);
+  const [extraOriginal, setExtraOriginal] = useState<Record<string, any>>({});
+  const [cargandoEdicion, setCargandoEdicion] = useState('');
   // Vista previa dentro de la misma página (no depende de ventanas emergentes)
   const [preview, setPreview] = useState<{ html: string; numero: string } | null>(null);
   const [escala, setEscala] = useState(1);
@@ -96,6 +101,46 @@ export default function PresupuestoPage() {
     if (q.get('cuit')) setCuitCliente(q.get('cuit') || '');
     if (q.get('dni')) setDniCliente(q.get('dni') || '');
     if (q.get('dir')) setDireccionCliente(q.get('dir') || '');
+
+    // NUEVO: abrir un presupuesto ya generado para agregarle texto o fotos
+    const nro = q.get('editar');
+    if (nro) {
+      setCargandoEdicion(`Cargando presupuesto ${nro}…`);
+      fetch('/api/historial?presupuesto=' + encodeURIComponent(nro), { credentials: 'include' })
+        .then(async (r) => {
+          if (r.status === 401) throw new Error('Tenés que iniciar sesión como administrador.');
+          if (!r.ok) throw new Error(r.status === 404 ? 'No se encontró el presupuesto ' + nro : 'HTTP ' + r.status);
+          return r.json();
+        })
+        .then((d) => {
+          const x = d.extra || {};
+          setEditando(d.numero);
+          setFechaOriginal(d.creado ? new Date(d.creado) : null);
+          setExtraOriginal(x);
+          setCliente(d.nombre === 'Consumidor Final' ? '' : d.nombre || '');
+          setTelefono(d.telefono || '');
+          setCuitCliente(d.cuit || '');
+          if (d.clienteId) setClienteId(d.clienteId);
+          const its = (d.items || []).map((i: any) => ({
+            descripcion: String(i.descripcion ?? i.desc ?? ''),
+            cantidad: Number(i.cantidad ?? i.qty ?? 1) || 1,
+            precioUnitario: Number(i.precioUnitario ?? i.price ?? 0) || 0,
+          }));
+          if (its.length) setItems(its);
+          if (d.notas) setNotas(d.notas);
+          if (x.validez) setValidez(String(x.validez));
+          if (x.equipo) setEquipo(x.equipo);
+          if (typeof x.sello === 'boolean') setSello(x.sello);
+          if (x.dni) setDniCliente(x.dni);
+          if (x.direccion) setDireccionCliente(x.direccion);
+          if (x.informeTecnico) { setIncluirInforme(true); setInformeTecnico(x.informeTecnico); }
+          if (Array.isArray(x.imagenes)) setFotos(x.imagenes.slice(0, MAX_FOTOS));
+          setCargandoEdicion('');
+          if (Number(x.fotos) > 0 && !(Array.isArray(x.imagenes) && x.imagenes.length))
+            setGuardado(`ℹ️ Este presupuesto se generó con ${x.fotos} foto(s) antes de que se guardaran en el historial: volvé a subirlas si las querés en el documento.`);
+        })
+        .catch((e) => setCargandoEdicion('⚠️ ' + (e?.message || 'No se pudo cargar el presupuesto')));
+    }
   }, []);
 
   const total = items.reduce((s, i) => s + (Number(i.cantidad) || 0) * (Number(i.precioUnitario) || 0), 0);
@@ -117,15 +162,19 @@ export default function PresupuestoPage() {
     const files = Array.from(e.target.files || []);
     e.target.value = '';
     if (!files.length) return;
-    const jpgs = files.filter((f) => /image\/(jpeg|jpg)/.test(f.type));
-    if (jpgs.length < files.length) alert('Solo se permiten fotos JPG.');
+    const jpgs = files.filter((f) => /^image\//.test(f.type));
+    if (jpgs.length < files.length) alert('Solo se permiten imágenes (JPG, PNG, WEBP).');
     const lugar = MAX_FOTOS - fotos.length;
     if (lugar <= 0) { alert(`Máximo ${MAX_FOTOS} fotos.`); return; }
     if (jpgs.length > lugar) alert(`Máximo ${MAX_FOTOS} fotos: se agregan solo ${lugar}.`);
     jpgs.slice(0, lugar).forEach((file) => {
       const reader = new FileReader();
-      reader.onload = () =>
-        setFotos((prev) => (prev.length >= MAX_FOTOS ? prev : [...prev, reader.result as string]));
+      reader.onload = async () => {
+        let url = reader.result as string;
+        // NUEVO: imágenes que no son JPG (PNG, capturas, WEBP) se convierten a JPG
+        if (!/image\/(jpeg|jpg)/.test(file.type)) url = await achicarImagen(url, 2400, 0.9);
+        setFotos((prev) => (prev.length >= MAX_FOTOS ? prev : [...prev, url]));
+      };
       reader.readAsDataURL(file);
     });
   }
@@ -140,27 +189,44 @@ export default function PresupuestoPage() {
     const itemsValidos = items.filter((i) => i.descripcion.trim() && i.cantidad > 0 && i.precioUnitario > 0);
     if (itemsValidos.length === 0) { alert('Cargá al menos un ítem con descripción, cantidad y precio.'); return; }
 
-    const numero = nroPresupuesto();
+    // NUEVO: si se está editando, se conserva el mismo número y la fecha original
+    const numero = editando || nroPresupuesto();
+    const fecha = editando && fechaOriginal ? fechaOriginal : new Date();
     const informeIncluido = incluirInforme && informeTecnico.trim() !== '';
 
-    // NUEVO: resguardar el presupuesto en el historial del cliente (no bloquea la impresión)
-    fetch('/api/historial', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include',
-      body: JSON.stringify({
+    // NUEVO: resguardar el presupuesto en el historial del cliente (no bloquea la impresión).
+    // Ahora también se guardan las fotos (achicadas) para poder editarlo después.
+    const fotosActuales = fotos;
+    (async () => {
+      const imagenes = await Promise.all(fotosActuales.map((f) => achicarImagen(f, 1280, 0.72).catch(() => f)));
+      const datos = {
         tipo: 'presupuesto', numero, clienteId: clienteId || undefined,
         nombre: cliente || 'Consumidor Final', telefono, cuit: cuitCliente,
         total: itemsValidos.reduce((s, i) => s + i.cantidad * i.precioUnitario, 0),
         items: itemsValidos, notas, extra: {
-          origen: 'presupuesto', validez, equipo, sello, fotos: fotos.length,
+          ...extraOriginal,
+          origen: extraOriginal.origen || 'presupuesto', validez, equipo, sello, fotos: fotos.length,
           dni: dniCliente.trim(), direccion: direccionCliente.trim(),
           incluirInforme: informeIncluido, informeTecnico: informeIncluido ? informeTecnico.trim() : '',
+          imagenes,
+          ...(editando ? { editado: new Date().toLocaleString('es-AR') } : {}),
         },
-      }),
-    }).then(r => setGuardado(r.ok ? `✅ ${numero} guardado en el historial del cliente` : '⚠️ Se generó pero no se pudo guardar en el historial'))
-      .catch(() => setGuardado('⚠️ Se generó pero no se pudo guardar en el historial'));
+      };
+      let body = JSON.stringify(datos);
+      let sinFotos = false;
+      if (body.length > 4_000_000) { // límite del servidor: se guarda sin fotos antes que no guardar
+        sinFotos = true;
+        body = JSON.stringify({ ...datos, extra: { ...datos.extra, imagenes: [] } });
+      }
+      const r = await fetch('/api/historial', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include', body,
+      });
+      if (!r.ok) throw new Error();
+      setGuardado(`✅ ${numero} ${editando ? 'actualizado' : 'guardado'} en el historial del cliente${sinFotos ? ' (sin fotos: eran muy pesadas)' : ''}`);
+    })().catch(() => setGuardado('⚠️ Se generó pero no se pudo guardar en el historial'));
 
     const html = htmlPresupuesto({
-      numero, fecha: new Date(), validezDias: Number(validez) || 7,
+      numero, fecha, validezDias: Number(validez) || 7,
       cliente, telefono, dni: dniCliente, direccion: direccionCliente,
       equipo, items: itemsValidos, notas, fotos, sello,
       incluirInforme: informeIncluido, informeTecnico,
@@ -171,7 +237,17 @@ export default function PresupuestoPage() {
 
   return (
     <div style={{ minHeight: '100vh', background: '#fff', color: '#1e293b' }}><div style={{ maxWidth: 920, margin: '0 auto', padding: 24, fontFamily: 'system-ui, sans-serif' }}>
-      <h1 style={{ fontSize: 28, fontWeight: 800, marginBottom: 4, color: '#0f172a' }}>📄 Presupuesto rápido</h1>
+      <h1 style={{ fontSize: 28, fontWeight: 800, marginBottom: 4, color: '#0f172a' }}>{editando ? `✏️ Editar presupuesto ${editando}` : '📄 Presupuesto rápido'}</h1>
+      {cargandoEdicion && (
+        <div style={{ background: '#fff7ed', border: '1px solid #fdba74', color: '#9a3412', borderRadius: 10, padding: '10px 14px', marginBottom: 12, fontSize: 14 }}>{cargandoEdicion}</div>
+      )}
+      {editando && (
+        <div style={{ background: '#eff6ff', border: '1px solid #93c5fd', color: '#1e3a8a', borderRadius: 10, padding: '10px 14px', marginBottom: 12, fontSize: 14 }}>
+          Estás editando un presupuesto ya generado. Se conserva el mismo número y la fecha de emisión
+          {fechaOriginal ? ` (${fechaOriginal.toLocaleDateString('es-AR')})` : ''}. Al guardar se reemplaza en el historial del cliente.{' '}
+          <a href="/admin/presupuesto" style={{ color: '#0369a1', fontWeight: 600 }}>Hacer uno nuevo</a>
+        </div>
+      )}
       <p style={{ color: '#475569', marginBottom: 24 }}>
         Documento comercial (no es una factura, no lleva CAE). Podés adjuntar hasta 4 fotos JPG.
       </p>
@@ -244,7 +320,7 @@ export default function PresupuestoPage() {
       </div>
 
       <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: 12, padding: 20, marginBottom: 16 }}>
-        <h3 style={{ fontWeight: 700, marginBottom: 12, color: '#1e293b' }}>📷 Fotos (máx. {MAX_FOTOS}, JPG) — {fotos.length}/{MAX_FOTOS}</h3>
+        <h3 style={{ fontWeight: 700, marginBottom: 12, color: '#1e293b' }}>📷 Fotos (máx. {MAX_FOTOS}, JPG o PNG) — {fotos.length}/{MAX_FOTOS}</h3>
         <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
           {fotos.map((f, i) => (
             <div key={i} style={{ position: 'relative' }}>
@@ -254,8 +330,8 @@ export default function PresupuestoPage() {
           ))}
           {fotos.length < MAX_FOTOS && (
             <label style={{ ...btnSecundario, display: 'inline-flex', alignItems: 'center', cursor: 'pointer' }}>
-              + Subir foto JPG
-              <input type="file" accept="image/jpeg" multiple onChange={cargarFoto} style={{ display: 'none' }} />
+              + Subir foto
+              <input type="file" accept="image/*" multiple onChange={cargarFoto} style={{ display: 'none' }} />
             </label>
           )}
         </div>
@@ -268,11 +344,14 @@ export default function PresupuestoPage() {
 
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
         <div style={{ fontSize: 24, fontWeight: 800, color: '#0f172a' }}>TOTAL: $ {formatMoney(total)}</div>
-        <button onClick={imprimir} style={btnPrincipal}>📄 Generar presupuesto</button>
+        <button onClick={imprimir} style={btnPrincipal} disabled={!!cargandoEdicion && !cargandoEdicion.startsWith('⚠️')}>{editando ? '💾 Guardar cambios y ver' : '📄 Generar presupuesto'}</button>
       </div>
       {guardado && <p style={{ fontSize: 13, margin: '0 0 12px', color: guardado.startsWith('✅') ? '#15803d' : '#b45309' }}>{guardado}</p>}
 
       <a href="/dashboard" style={{ color: '#0369a1', fontSize: 14 }}>← Volver al panel</a>
+      {editando && clienteId && (
+        <a href="/clientes.html" style={{ color: '#0369a1', fontSize: 14, marginLeft: 16 }}>← Volver a clientes</a>
+      )}
     </div>
 
       {preview && (
@@ -305,6 +384,27 @@ export default function PresupuestoPage() {
 }
 
 const MAX_FOTOS = MAX_FOTOS_PRESUPUESTO;
+
+// NUEVO: achica una imagen (dataURL) a JPG para guardarla en el historial sin que pese tanto
+function achicarImagen(dataUrl: string, maxLado: number, calidad: number): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, maxLado / Math.max(img.width, img.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.width * k);
+      c.height = Math.round(img.height * k);
+      const ctx = c.getContext('2d');
+      if (!ctx) return resolve(dataUrl);
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(0, 0, c.width, c.height);
+      ctx.drawImage(img, 0, 0, c.width, c.height);
+      resolve(c.toDataURL('image/jpeg', calidad));
+    };
+    img.onerror = reject;
+    img.src = dataUrl;
+  });
+}
 // Ancho de la hoja del presupuesto (790px + 20px de margen por lado)
 const ANCHO_HOJA = 830;
 const btnModal: React.CSSProperties = { border: 'none', padding: '10px 14px', borderRadius: 8, fontSize: 14, fontWeight: 700, cursor: 'pointer' };
