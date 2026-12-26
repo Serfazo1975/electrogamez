@@ -609,6 +609,16 @@ export default function DashboardPage() {
             className="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm text-orange-400 hover:text-white hover:bg-orange-600 transition-colors">
             <span className="text-lg">📄</span> Presupuesto
           </a>
+          {/* NUEVO: comprobante de servicio técnico sin datos de cliente */}
+          <a href="/admin/comprobante-servicio"
+            className="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm text-sky-400 hover:text-white hover:bg-sky-600 transition-colors">
+            <span className="text-lg">🛠️</span> Comprobante sin cliente
+          </a>
+          {/* NUEVO: constancia de recepción de equipo, sin cliente y sin precio */}
+          <a href="/admin/constancia-recepcion"
+            className="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm text-emerald-400 hover:text-white hover:bg-emerald-600 transition-colors">
+            <span className="text-lg">📥</span> Constancia de recepción
+          </a>
           <a href="/clientes.html"
             className="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm text-violet-400 hover:text-white hover:bg-violet-600 transition-colors">
             <span className="text-lg">🗂️</span> Historial clientes
