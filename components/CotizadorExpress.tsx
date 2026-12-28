@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { formatearPrecio } from '@/lib/precio-web'
 
 // ============================================================
 // components/CotizadorExpress.tsx — ARCHIVO NUEVO
@@ -77,7 +78,7 @@ function precioDe(clave: string, lista: PrecioWeb[]): string {
       const nombre = normalizar(p.servicio || '')
       return palabras.every((w) => nombre.includes(w))
     })
-    const valor = (fila?.precio || '').replace(/^\$\s*/, '').trim()
+    const valor = formatearPrecio(fila?.precio)
     if (valor && /\d/.test(valor)) return valor
   }
   return PRECIOS_RESPALDO[clave] || ''

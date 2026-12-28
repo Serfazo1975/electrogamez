@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { formatearPrecio } from '@/lib/precio-web';
 
 interface Precio {
   id: number;
@@ -30,6 +31,9 @@ export default function PreciosOrientativos({ initial }: { initial?: Precio[] } 
       .catch(() => {});
   }, []);
 
+  // Las filas sin nombre de servicio (agregadas y no completadas) no se muestran
+  const visibles = precios.filter((p) => (p.servicio || '').trim());
+
   return (
     <section id="precios" style={{ padding: '60px 16px', maxWidth: 900, margin: '0 auto', fontFamily: 'system-ui, sans-serif' }}>
       <div style={{ textAlign: 'center', marginBottom: 40 }}>
@@ -45,7 +49,7 @@ export default function PreciosOrientativos({ initial }: { initial?: Precio[] } 
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 12 }}>
-        {precios.map((p) => (
+        {visibles.map((p) => (
           <div key={p.id} style={{
             background: 'rgba(30, 41, 59, 0.6)', border: '1px solid rgba(148, 163, 184, 0.15)',
             borderRadius: 16, padding: '20px', display: 'flex', alignItems: 'flex-start', gap: 14,
@@ -54,10 +58,10 @@ export default function PreciosOrientativos({ initial }: { initial?: Precio[] } 
             <div style={{ flex: 1 }}>
               <span style={{ color: '#e2e8f0', fontWeight: 600, fontSize: 14 }}>{p.servicio}</span>
               <div style={{ marginTop: 4, marginBottom: 4 }}>
-                {p.precio === 'A convenir' ? (
-                  <span style={{ color: '#38bdf8', fontWeight: 700, fontSize: 16 }}>{p.precio}</span>
+                {!/\d/.test(p.precio || '') ? (
+                  <span style={{ color: '#38bdf8', fontWeight: 700, fontSize: 16 }}>{formatearPrecio(p.precio) || 'Consultar precio'}</span>
                 ) : (
-                  <span style={{ color: '#22c55e', fontWeight: 700, fontSize: 18 }}>desde ${p.precio}</span>
+                  <span style={{ color: '#22c55e', fontWeight: 700, fontSize: 18 }}>desde ${formatearPrecio(p.precio)}</span>
                 )}
               </div>
               <span style={{ color: '#64748b', fontSize: 12 }}>{p.nota}</span>
