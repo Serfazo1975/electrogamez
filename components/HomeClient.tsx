@@ -305,7 +305,8 @@ export default function Home({ initialApps = [], initialPrecios }: { initialApps
     <div className="min-h-screen bg-gray-950 text-white">
         <BarraSuperior />
       {/* ── NAVBAR ── */}
-      <nav className="fixed top-0 left-0 right-0 z-50 bg-gray-950/90 backdrop-blur-sm border-b border-gray-800/60">
+      {/* sticky: queda debajo de la franja de teléfonos y se fija arriba al bajar */}
+      <nav className="sticky top-0 z-50 bg-gray-950/90 backdrop-blur-sm border-b border-gray-800/60">
         <div className="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
           <a href="/" className="flex items-center gap-2">
             <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-cyan-400 rounded-lg flex items-center justify-center">
@@ -380,7 +381,7 @@ export default function Home({ initialApps = [], initialPrecios }: { initialApps
         </div>
 
         {menuOpen && (
-          <div className="md:hidden border-t border-gray-800 bg-gray-950 px-4 py-4 space-y-1">
+          <div className="md:hidden absolute top-full left-0 right-0 border-t border-gray-800 bg-gray-950 px-4 py-4 space-y-1">
             {NAV_LINKS.map((l) => {
               const isNovedades = l.href === '#novedades'
               const isProyectos = l.href === '#proyectos'
@@ -415,7 +416,7 @@ export default function Home({ initialApps = [], initialPrecios }: { initialApps
       </nav>
 
       {/* ── DASHBOARD (hero + servicios + sidebar) ── */}
-      <section className="pt-24 pb-10 px-4 relative overflow-hidden">
+      <section className="pt-8 pb-10 px-4 relative overflow-hidden">
         <div className="absolute inset-0 tech-grid pointer-events-none" />
         <div className="absolute top-10 right-0 w-[32rem] h-[32rem] bg-cyan-500/10 rounded-full blur-[120px] pointer-events-none" />
 
