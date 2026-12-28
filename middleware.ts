@@ -28,5 +28,9 @@ export const config = {
     '/api/repairs/:path*',
     '/api/parts/:path*',
     '/api/historial/:path*',
+    // Banco de Pruebas y visor de boardview
+    '/banco.html', '/banco', '/banco-fotos/:path*',
+    '/boardview.html', '/boardview',
+    '/api/banco/:path*',
   ],
 }

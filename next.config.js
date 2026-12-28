@@ -30,7 +30,7 @@ const nextConfig = {
       { source: '/:path*', headers: cabecerasSeguridad },
       // Páginas privadas: que no queden guardadas en caché ni indexadas
       {
-        source: '/(dashboard|admin|login|clientes.html|facturas.html)(.*)',
+        source: '/(dashboard|admin|login|clientes.html|facturas.html|banco.html|boardview.html)(.*)',
         headers: [
           { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
           { key: 'Cache-Control', value: 'no-store' },

@@ -222,3 +222,14 @@ model DownloadLog {
   file      ProjectFile? @relation(fields: [fileId], references: [id])
   createdAt DateTime     @default(now())
 }
+
+// ─── Banco de Pruebas (diagnóstico de taller) ────────────────────────────────
+
+model BancoDoc {
+  path      String   @id
+  parent    String
+  data      Json
+  updatedAt DateTime @default(now()) @updatedAt
+
+  @@index([parent])
+}

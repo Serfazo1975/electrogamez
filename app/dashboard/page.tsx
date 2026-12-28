@@ -613,9 +613,13 @@ export default function DashboardPage() {
             className="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm text-violet-400 hover:text-white hover:bg-violet-600 transition-colors">
             <span className="text-lg">🗂️</span> Historial clientes
           </a>
-          <a href="https://claude.ai/artifact/9iyFFZar5drFJqL9uUy4oQ" target="_blank" rel="noopener noreferrer"
-            className="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm text-orange-400 hover:text-white hover:bg-orange-600 transition-colors">
+          <a href="/banco.html"
+            className="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm text-emerald-400 hover:text-white hover:bg-emerald-600 transition-colors">
             <span className="text-lg">🔧</span> Banco de Pruebas
+          </a>
+          <a href="/boardview.html"
+            className="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm text-sky-400 hover:text-white hover:bg-sky-600 transition-colors">
+            <span className="text-lg">🗺️</span> Boardview
           </a>
           <a href="/tienda?admin=1"
             className="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm text-cyan-400 hover:text-white hover:bg-cyan-600 transition-colors">
