@@ -8,11 +8,14 @@
 // ============================================================
 
 import { useEffect, useState, useRef } from 'react';
+import { usePathname } from 'next/navigation';
 
 export default function ContadorVisitas() {
   const [total, setTotal] = useState<number | null>(null);
   const [mostrado, setMostrado] = useState(0);
   const yaConto = useRef(false);
+  // NUEVO: en el panel va fijo abajo a la derecha, para no tapar ni correr el menú
+  const enPanel = usePathname() === '/dashboard';
 
   useEffect(() => {
     // Evita contar dos veces en desarrollo (React StrictMode)
@@ -63,6 +66,7 @@ export default function ContadorVisitas() {
         color: '#e2e8f0',
         fontFamily: 'system-ui, sans-serif',
         fontSize: 14,
+        ...(enPanel ? { position: 'fixed' as const, right: 16, bottom: 12, zIndex: 20, background: 'rgba(15, 23, 42, 0.95)' } : {}),
       }}
     >
       <span
