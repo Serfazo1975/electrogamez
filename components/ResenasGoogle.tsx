@@ -4,65 +4,12 @@
 // components/ResenasGoogle.tsx — Reseñas reales de Google Maps
 // ElectroGamez — Componente NUEVO. No modifica nada existente.
 // Muestra reseñas copiadas directamente de la ficha de Google.
-// Para actualizar: agregar/editar las reseñas en el array.
+// Para actualizar: las reseñas, el total y el puntaje están en lib/resenas.ts.
 // ============================================================
 
 import { useState } from 'react';
+import { RESENAS, PUNTAJE, TOTAL_EN_GOOGLE, haceCuanto } from '@/lib/resenas';
 
-const RESENAS = [
-  {
-    nombre: 'Karina Miranda',
-    texto: 'Una excelente atención inmediata... super recomendable!!!',
-    estrellas: 5,
-    tiempo: 'Hace 3 semanas',
-    iniciales: 'KM',
-    color: '#7c3aed',
-  },
-  {
-    nombre: 'Rodrigo Diaz',
-    texto: 'Excelente atención, muy responsable y rápido.',
-    estrellas: 5,
-    tiempo: 'Hace 3 semanas',
-    iniciales: 'RD',
-    color: '#2563eb',
-  },
-  {
-    nombre: 'Madeleine Devetac',
-    texto: 'Excelente atención y servicio! Muy recomendable.',
-    estrellas: 5,
-    tiempo: 'Hace 3 semanas',
-    iniciales: 'MD',
-    color: '#0891b2',
-  },
-  {
-    nombre: 'Elisa Velazquez',
-    texto: 'Excelente Servicio, siempre que tengo un problema con mi computadora él me lo soluciona.',
-    estrellas: 5,
-    tiempo: 'Hace 3 semanas',
-    iniciales: 'EV',
-    color: '#059669',
-  },
-  {
-    nombre: 'Marcelo Daniel Menchon',
-    texto: 'Me soluciona todo en mi local y siempre atento. Responsable 100%.',
-    estrellas: 5,
-    tiempo: 'Hace 3 semanas',
-    iniciales: 'MM',
-    color: '#d97706',
-    badge: 'Local Guide',
-  },
-  {
-    nombre: 'Ltr Snck',
-    texto: 'Excelente servicio, super recomendado.',
-    estrellas: 5,
-    tiempo: 'Hace 4 semanas',
-    iniciales: 'LS',
-    color: '#dc2626',
-  },
-];
-
-const PUNTAJE = 5.0;
-const TOTAL_RESENAS = RESENAS.length;
 const GOOGLE_MAPS_URL = 'https://maps.app.goo.gl/AXvJWjFLkQGkzNrVA';
 
 function Estrellas({ n }: { n: number }) {
@@ -98,9 +45,9 @@ export default function ResenasGoogle() {
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 12, marginBottom: 8 }}>
           <span style={{ fontSize: 48, fontWeight: 800, color: '#fff' }}>{PUNTAJE.toFixed(1)}</span>
           <div>
-            <Estrellas n={5} />
+            <Estrellas n={Math.round(PUNTAJE)} />
             <p style={{ color: '#94a3b8', fontSize: 13, marginTop: 2 }}>
-              {TOTAL_RESENAS} reseñas en Google Maps
+              {TOTAL_EN_GOOGLE} reseñas en Google Maps
             </p>
           </div>
         </div>
@@ -161,7 +108,7 @@ export default function ResenasGoogle() {
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 2 }}>
                   <Estrellas n={r.estrellas} />
-                  <span style={{ color: '#475569', fontSize: 11 }}>{r.tiempo}</span>
+                  <span suppressHydrationWarning style={{ color: '#475569', fontSize: 11 }}>{haceCuanto(r.fecha)}</span>
                 </div>
               </div>
             </div>
@@ -193,7 +140,7 @@ export default function ResenasGoogle() {
               fontSize: 14,
               cursor: 'pointer',
             }}>
-            Ver todas las reseñas ({TOTAL_RESENAS})
+            Ver todas las reseñas ({RESENAS.length})
           </button>
         )}
         <a href={GOOGLE_MAPS_URL}
