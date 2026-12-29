@@ -50,3 +50,19 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .neon-card::before { transition: none; }
 }
+
+/* ── Menú del panel: que entren los 15 botones sin desplazarse ──
+   En pantallas altas queda igual que siempre. En ventanas bajas (notebooks,
+   zoom de Windows) cada botón ocupa 1/15 del alto libre. Por debajo de 26px
+   por botón ya no se achica más y el menú se puede desplazar.
+   Si se agrega un botón al menú, subir el 15. */
+@media (max-height: 920px) {
+  .menu-panel .menu-panel-titulo { padding-top: 8px; padding-bottom: 8px; }
+  .menu-panel .menu-panel-grupo { flex: none; padding-top: 6px; padding-bottom: 6px; }
+  .menu-panel .menu-panel-grupo > * {
+    height: clamp(26px, calc((100vh - 72px) / 15), 44px);
+    margin-top: 0 !important; /* le gana al space-y-1 de Tailwind */
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+}

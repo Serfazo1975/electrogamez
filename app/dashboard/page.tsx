@@ -585,13 +585,15 @@ export default function DashboardPage() {
     <div className="flex h-screen bg-gray-900 text-white overflow-hidden">
 
       {/* ── Sidebar ── */}
-      <aside className={`fixed inset-y-0 left-0 z-40 w-64 bg-gray-800/95 border-r border-gray-700 flex flex-col transition-transform duration-200 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'} lg:relative lg:translate-x-0`}>
-        <div className="px-6 py-5 border-b border-gray-700 flex items-center justify-between">
+      <aside className={`menu-panel fixed inset-y-0 left-0 z-40 w-64 bg-gray-800/95 border-r border-gray-700 flex flex-col transition-transform duration-200 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'} lg:relative lg:translate-x-0`}>
+        <div className="menu-panel-titulo px-6 py-5 border-b border-gray-700 flex items-center justify-between flex-shrink-0">
           <a href="/" className="text-xl font-bold bg-gradient-to-r from-blue-500 to-cyan-400 bg-clip-text text-transparent">ElectroGamez</a>
           <button className="lg:hidden text-gray-400" onClick={() => setSidebarOpen(false)}><X className="w-5 h-5" /></button>
         </div>
 
-        <nav className="flex-1 px-3 py-4 space-y-1">
+        {/* NUEVO: en ventanas bajas los botones se achican para entrar todos (ver .menu-panel en globals.css) */}
+        <div className="flex-1 min-h-0 overflow-y-auto flex flex-col">
+        <nav className="menu-panel-grupo flex-1 px-3 py-4 space-y-1">
           {NAV.map(item => (
             <button key={item.id} onClick={() => { setTab(item.id); setSidebarOpen(false) }}
               className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition-colors ${tab === item.id ? 'bg-blue-600 text-white' : 'text-gray-400 hover:text-white hover:bg-gray-700'}`}>
@@ -600,7 +602,7 @@ export default function DashboardPage() {
           ))}
         </nav>
 
-       <div className="px-3 py-4 border-t border-gray-700 space-y-1">
+       <div className="menu-panel-grupo px-3 py-4 border-t border-gray-700 space-y-1">
           <a href="/admin/facturacion"
             className="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm text-green-400 hover:text-white hover:bg-green-600 transition-colors">
             <span className="text-lg">🧾</span> Facturar (ARCA)
@@ -641,6 +643,7 @@ export default function DashboardPage() {
             <LogOut className="w-5 h-5" /> Cerrar sesión
           </button>
         </div>
+        </div>
        </aside>
       {sidebarOpen && <div className="fixed inset-0 z-30 bg-black/50 lg:hidden" onClick={() => setSidebarOpen(false)} />}
 
@@ -663,7 +666,7 @@ export default function DashboardPage() {
           </div>
         </header>
 
-        <main className="flex-1 overflow-y-auto p-4 lg:p-8">
+        <main className="flex-1 overflow-y-auto p-4 pb-20 lg:p-8 lg:pb-20">
 
           {/* ── RESUMEN ── */}
           {tab === 'resumen' && (
