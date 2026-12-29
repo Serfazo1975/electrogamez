@@ -6,6 +6,7 @@ import {
   ImageIcon, Edit3, Lock, Check, MessageCircle, CreditCard,
   Copy, ArrowRight, ArrowLeft, Loader2
 } from 'lucide-react'
+import CarruselProductos from '@/components/CarruselProductos'
 
 // ─── DATOS DEL NEGOCIO (editá acá si cambian) ────────────────────────────────
 const ALIAS = 'ELECTROGAMEZ'
@@ -94,6 +95,9 @@ export default function TiendaPage() {
       return okCat && okQ
     })
   }, [productos, search, activeCat])
+
+  const verProducto = (id: string) =>
+    document.getElementById(`producto-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' })
 
   const cartTotal = useMemo(() => cart.reduce((s, i) => { const p = productos.find(x => x.id === i.id); return s + (p ? p.precio * i.qty : 0) }, 0), [cart, productos])
   const cartCount = cart.reduce((s, i) => s + i.qty, 0)
@@ -264,7 +268,7 @@ export default function TiendaPage() {
                 </label>
                 <label className="flex items-center gap-3 cursor-pointer">
                   <input type="checkbox" checked={!!editing.destacado} onChange={e => setEditing({ ...editing, destacado: e.target.checked })} className="w-5 h-5 accent-cyan-500" />
-                  <span className="text-sm">⭐ Mostrar en el carrusel de la portada <span className="text-gray-500">(máx. 4)</span></span>
+                  <span className="text-sm">⭐ Destacado <span className="text-gray-500">(sale primero en el carrusel de la portada)</span></span>
                 </label>
               </div>
               <div className="flex gap-3 p-5 border-t border-gray-800 sticky bottom-0 bg-gray-950 rounded-b-2xl">
@@ -285,37 +289,44 @@ export default function TiendaPage() {
   return (
     <div className="min-h-screen bg-gray-950 text-white">
       <nav className="sticky top-0 z-40 bg-gray-950/90 backdrop-blur-sm border-b border-gray-800/60">
-        <div className="max-w-6xl mx-auto px-4 py-4 flex items-center gap-4">
+        <div className="max-w-6xl mx-auto px-4 py-2 flex items-center gap-3">
           <a href="/" className="flex items-center gap-2">
-            <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-cyan-400 rounded-lg flex items-center justify-center"><Zap className="w-4 h-4 text-white" /></div>
-            <span className="text-xl font-bold bg-gradient-to-r from-blue-400 to-cyan-400 bg-clip-text text-transparent">ElectroGamez</span>
-            <span className="text-gray-500 text-sm hidden sm:inline">· Tienda</span>
+            <div className="w-6 h-6 bg-gradient-to-br from-blue-500 to-cyan-400 rounded-lg flex items-center justify-center"><Zap className="w-3 h-3 text-white" /></div>
+            <span className="text-sm font-bold bg-gradient-to-r from-blue-400 to-cyan-400 bg-clip-text text-transparent">ElectroGamez</span>
+            <span className="text-gray-500 text-[11px] hidden sm:inline">· Tienda</span>
           </a>
-          <a href="/" className="ml-auto hidden sm:flex items-center gap-2 text-gray-400 hover:text-white text-sm transition"><ArrowLeft className="w-4 h-4" /> Volver al inicio</a>
-          <button onClick={() => setCartOpen(true)} className="relative w-11 h-11 rounded-xl border border-gray-800 bg-gray-900 grid place-items-center hover:border-gray-600 transition sm:ml-3 ml-auto">
-            <ShoppingCart className="w-5 h-5" />
-            {cartCount > 0 && <span className="absolute -top-1.5 -right-1.5 min-w-5 h-5 px-1 bg-gradient-to-r from-blue-500 to-cyan-400 text-gray-950 text-xs font-bold rounded-full grid place-items-center font-mono">{cartCount}</span>}
+          <a href="/" className="ml-auto hidden sm:flex items-center gap-2 text-gray-400 hover:text-white text-[11px] transition"><ArrowLeft className="w-3 h-3" /> Volver al inicio</a>
+          <button onClick={() => setCartOpen(true)} className="relative w-9 h-9 rounded-lg border border-gray-800 bg-gray-900 grid place-items-center hover:border-gray-600 transition sm:ml-3 ml-auto">
+            <ShoppingCart className="w-4 h-4" />
+            {cartCount > 0 && <span className="absolute -top-1.5 -right-1.5 min-w-4 h-4 px-1 bg-gradient-to-r from-blue-500 to-cyan-400 text-gray-950 text-[10px] font-bold rounded-full grid place-items-center font-mono">{cartCount}</span>}
           </button>
         </div>
       </nav>
 
-      <section className="max-w-6xl mx-auto px-4 pt-10 pb-2">
-        <div className="inline-flex items-center gap-2 text-xs font-semibold tracking-widest uppercase text-cyan-400 mb-4"><span className="w-6 h-px bg-cyan-400" />Servicio técnico · Río Gallegos</div>
-        <h1 className="text-3xl sm:text-5xl font-bold leading-tight max-w-2xl">Accesorios gaming y tecnología, <span className="bg-gradient-to-r from-blue-400 to-cyan-400 bg-clip-text text-transparent">con envío sin cargo</span>.</h1>
-        <div className="mt-5 inline-flex items-center gap-2 px-4 py-2.5 bg-emerald-950/40 border border-emerald-800/50 text-emerald-400 rounded-full text-sm font-semibold"><Truck className="w-4 h-4" /> Envío a domicilio sin cargo en Río Gallegos</div>
+      <section className="max-w-6xl mx-auto px-4 pt-5 pb-1">
+        <div className="inline-flex items-center gap-1.5 text-[10px] font-semibold tracking-widest uppercase text-cyan-400 mb-2"><span className="w-3 h-px bg-cyan-400" />Servicio técnico · Río Gallegos</div>
+        <h1 className="text-base sm:text-2xl font-bold leading-tight max-w-2xl">Accesorios gaming y tecnología, <span className="bg-gradient-to-r from-blue-400 to-cyan-400 bg-clip-text text-transparent">con envío sin cargo</span>.</h1>
+        <div className="mt-2.5 flex w-fit items-center gap-1.5 px-2.5 py-1 bg-emerald-950/40 border border-emerald-800/50 text-emerald-400 rounded-full text-[11px] font-semibold"><Truck className="w-2.5 h-2.5" /> Envío a domicilio sin cargo en Río Gallegos</div>
       </section>
 
-      <div className="max-w-6xl mx-auto px-4 mt-6 flex flex-wrap gap-3 items-center">
+      {/* NUEVO: carrusel con todos los productos. Al tocar uno, baja hasta su ficha. */}
+      {!search.trim() && activeCat === 'Todos' && productos.length > 0 && (
+        <section aria-label="Carrusel de productos" className="max-w-6xl mx-auto px-4 mt-4">
+          <CarruselProductos items={productos} onElegir={verProducto} />
+        </section>
+      )}
+
+      <div className="max-w-6xl mx-auto px-4 mt-4 flex flex-wrap gap-2 items-center">
         <div className="flex-1 min-w-[200px] relative">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
-          <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Buscar productos..." className="w-full pl-11 pr-4 py-3 bg-gray-900 border border-gray-800 rounded-xl outline-none focus:border-cyan-500 transition" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3 h-3 text-gray-500" />
+          <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Buscar productos..." className="w-full pl-8 pr-3 py-1.5 sm:text-xs bg-gray-900 border border-gray-800 rounded-lg outline-none focus:border-cyan-500 transition" />
         </div>
         <div className="flex gap-2 overflow-x-auto pb-0.5">
-          {cats.map(c => <button key={c} onClick={() => setActiveCat(c)} className={`px-4 py-2.5 rounded-full text-sm font-medium whitespace-nowrap border transition ${c === activeCat ? 'bg-gray-800 border-cyan-500 text-white' : 'bg-gray-900 border-gray-800 text-gray-400 hover:text-white hover:border-gray-600'}`}>{c}</button>)}
+          {cats.map(c => <button key={c} onClick={() => setActiveCat(c)} className={`px-3 py-1.5 rounded-full text-[11px] font-medium whitespace-nowrap border transition ${c === activeCat ? 'bg-gray-800 border-cyan-500 text-white' : 'bg-gray-900 border-gray-800 text-gray-400 hover:text-white hover:border-gray-600'}`}>{c}</button>)}
         </div>
       </div>
 
-      <div className="max-w-6xl mx-auto px-4 mt-6 pb-16 grid gap-4 grid-cols-2 lg:grid-cols-4">
+      <div className="max-w-6xl mx-auto px-4 mt-4 pb-10 grid gap-2 sm:gap-3 grid-cols-3 sm:grid-cols-5 lg:grid-cols-8">
         {loading && <div className="col-span-full text-center py-20 text-gray-500"><Loader2 className="w-8 h-8 animate-spin mx-auto mb-3" /><p>Cargando productos...</p></div>}
         {!loading && filtered.length === 0 && (
           <div className="col-span-full text-center py-20 text-gray-500">
@@ -325,19 +336,19 @@ export default function TiendaPage() {
           </div>
         )}
         {!loading && filtered.map(p => (
-          <div key={p.id} className="bg-gray-900 border border-gray-800 rounded-2xl overflow-hidden flex flex-col hover:border-gray-600 hover:-translate-y-1 transition-all">
+          <div key={p.id} id={`producto-${p.id}`} className="scroll-mt-20 bg-gray-900 border border-gray-800 rounded-xl overflow-hidden flex flex-col hover:border-gray-600 hover:-translate-y-1 transition-all">
             <div className="aspect-[4/3] bg-gray-950 relative grid place-items-center overflow-hidden">
-              {p.imagen ? <img src={p.imagen} alt={p.nombre} loading="lazy" className="w-full h-full object-cover" /> : <ImageIcon className="w-12 h-12 text-gray-700" />}
-              <span className="absolute top-2.5 left-2.5 flex items-center gap-1.5 px-2.5 py-1 bg-gray-950/80 backdrop-blur border border-emerald-800/50 text-emerald-400 rounded-full text-[11px] font-semibold"><Truck className="w-3 h-3" /> Envío gratis</span>
-              {!p.stock && <div className="absolute inset-0 bg-gray-950/70 grid place-items-center text-gray-300 font-semibold tracking-wide">Sin stock</div>}
+              {p.imagen ? <img src={p.imagen} alt={p.nombre} loading="lazy" className="w-full h-full object-cover" /> : <ImageIcon className="w-6 h-6 text-gray-700" />}
+              <span className="absolute top-1 left-1 flex items-center gap-1 px-1.5 py-0.5 bg-gray-950/80 backdrop-blur border border-emerald-800/50 text-emerald-400 rounded-full text-[9px] font-semibold"><Truck className="w-2 h-2" /> Envío gratis</span>
+              {!p.stock && <div className="absolute inset-0 bg-gray-950/70 grid place-items-center text-gray-300 text-[11px] font-semibold tracking-wide">Sin stock</div>}
             </div>
-            <div className="p-3.5 sm:p-4 flex flex-col gap-1.5 flex-1">
-              {p.categoria && <span className="text-[11px] font-semibold tracking-wide uppercase text-cyan-400">{p.categoria}</span>}
-              <h3 className="font-semibold leading-tight">{p.nombre}</h3>
-              <p className="text-xs text-gray-400 line-clamp-2 leading-relaxed">{p.descripcion}</p>
-              <div className="font-mono font-bold text-xl mt-0.5">{money(p.precio)}</div>
-              <button onClick={() => addToCart(p.id)} disabled={!p.stock} className="mt-auto pt-3 w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-gradient-to-r from-blue-500 to-cyan-400 text-gray-950 font-semibold text-sm hover:brightness-110 transition disabled:opacity-40 disabled:cursor-not-allowed">
-                <ShoppingCart className="w-4 h-4" /> Agregar
+            <div className="p-2 flex flex-col gap-0.5 flex-1">
+              {p.categoria && <span className="text-[9px] font-semibold tracking-wide uppercase text-cyan-400 truncate">{p.categoria}</span>}
+              <h3 className="text-[11px] font-semibold leading-tight">{p.nombre}</h3>
+              <p className="text-[10px] text-gray-400 line-clamp-2 leading-snug">{p.descripcion}</p>
+              <div className="font-mono font-bold text-xs mt-0.5 mb-1">{money(p.precio)}</div>
+              <button onClick={() => addToCart(p.id)} disabled={!p.stock} className="mt-auto w-full flex items-center justify-center gap-1 py-2 rounded-lg bg-gradient-to-r from-blue-500 to-cyan-400 text-gray-950 font-semibold text-[11px] hover:brightness-110 transition disabled:opacity-40 disabled:cursor-not-allowed">
+                <ShoppingCart className="w-3 h-3" /> Agregar
               </button>
             </div>
           </div>
