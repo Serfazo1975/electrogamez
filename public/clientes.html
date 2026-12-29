@@ -163,8 +163,16 @@ mark{background:rgba(250,204,21,.25);color:#fde68a;border-radius:3px;padding:0 1
 .mh h2{font-size:17px;font-weight:600}
 .mb{padding:20px 24px;display:flex;flex-direction:column;gap:14px}
 .mb label{font-size:13px;color:var(--g400);display:block;margin-bottom:6px}
-.mb input,.mb select{width:100%;background:var(--g900);border:1px solid var(--g700);border-radius:12px;padding:10px 14px;color:#fff;font:inherit;outline:none}
-.mb input:focus,.mb select:focus{border-color:var(--blue5)}
+.mb input,.mb select,.mb textarea{width:100%;background:var(--g900);border:1px solid var(--g700);border-radius:12px;padding:10px 14px;color:#fff;font:inherit;outline:none}
+.mb textarea{resize:vertical;min-height:76px}
+.modal.rep{max-height:calc(100vh - 32px);overflow-y:auto}
+.mf.rep{flex-wrap:wrap}
+.btn-sec.o{color:var(--orange4)}.btn-sec.g{color:var(--green4)}
+.btn-sec:disabled,.btn-grad:disabled{opacity:.5;cursor:default}
+.btn-rep{display:flex;align-items:center;justify-content:center;gap:6px;padding:8px 12px;border-radius:12px;font-size:12px;font-weight:500;color:var(--blue4);background:rgba(37,99,235,.15);transition:.15s}
+.btn-rep:hover{background:rgba(37,99,235,.3)}
+.ab.b{color:var(--blue4)}
+.mb input:focus,.mb select:focus,.mb textarea:focus{border-color:var(--blue5)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .mf{display:flex;gap:10px;justify-content:flex-end;padding-top:6px}
 .btn-sec{padding:10px 16px;border-radius:12px;border:1px solid var(--g700);color:var(--g300)}
@@ -318,6 +326,32 @@ mark{background:rgba(250,204,21,.25);color:#fde68a;border-radius:3px;padding:0 1
       <div class="mf"><button class="btn-sec" onclick="cerrarForm()">Cancelar</button><button class="btn-grad" id="f_ok" onclick="guardarCliente()">Guardar</button></div>
     </div>
   </div>
+</div>
+
+<!-- ── NUEVO: modal nueva reparación para el cliente elegido ── -->
+<div class="modal-bg" id="rbg">
+  <form class="modal rep" id="rform" onsubmit="event.preventDefault();guardarRep('')">
+    <div class="mh"><div><h2>Nueva reparación</h2><p id="r_cli" style="font-size:13px;color:var(--cyan4);margin-top:2px"></p></div><button type="button" onclick="cerrarRep()" title="Cerrar (Esc)" style="color:var(--g400)"><svg class="i"><use href="#i-x"/></svg></button></div>
+    <div class="mb">
+      <div class="two">
+        <div><label for="r_type">Tipo de equipo</label>
+          <select id="r_type"><option value="laptop">Laptop</option><option value="pc">PC escritorio</option><option value="playstation">PlayStation</option><option value="other">Otro</option></select></div>
+        <div><label for="r_prio">Prioridad</label>
+          <select id="r_prio"><option value="low">Baja</option><option value="medium">Media</option><option value="high">Alta</option></select></div>
+      </div>
+      <div class="two">
+        <div><label for="r_brand">Marca</label><input id="r_brand" placeholder="HP, Sony, Lexmark…"></div>
+        <div><label for="r_model">Modelo</label><input id="r_model" placeholder="Pavilion 15, PS5…"></div>
+      </div>
+      <div><label for="r_issue">Problema / trabajo a realizar *</label><textarea id="r_issue" rows="3"></textarea></div>
+      <div><label for="r_cost">Costo estimado ($)</label><input id="r_cost" inputmode="numeric" placeholder="Vacío = a cotizar"></div>
+      <div class="mf rep">
+        <button type="submit" class="btn-grad rbtn">Guardar</button>
+        <button type="button" class="btn-sec o rbtn" onclick="guardarRep('presupuesto')">📄 Guardar y presupuestar</button>
+        <button type="button" class="btn-sec g rbtn" onclick="guardarRep('factura')">🧾 Guardar y facturar</button>
+      </div>
+    </div>
+  </form>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -487,6 +521,7 @@ function render() {
       </div>
       <div class="card-actions">
         <button class="btn-hist" onclick="abrirFicha('${esc(c.id)}')"><svg class="i sm"><use href="#i-list"/></svg>Ver historial</button>
+        <button class="btn-rep" title="Nueva reparación para este cliente" onclick="abrirRep('${esc(c.id)}')"><svg class="i sm"><use href="#i-plus"/></svg>Reparación</button>
         ${wa.length >= 8 ? `<a class="btn-wa" title="WhatsApp" target="_blank" rel="noopener" href="https://wa.me/549${wa}"><svg class="i sm"><use href="#i-wa"/></svg></a>` : ''}
       </div>
     </div>`;
@@ -504,9 +539,10 @@ function limpiar() { $('q').value = ''; render(); $('q').focus(); }
 $('q').addEventListener('input', render);
 $('orden').addEventListener('change', render);
 document.addEventListener('keydown', e => {
-  if (e.key === '/' && document.activeElement.tagName !== 'INPUT') { e.preventDefault(); $('q').focus(); }
+  if (e.key === '/' && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) { e.preventDefault(); $('q').focus(); }
   if (e.key === 'Escape') {
-    if ($('mbg').classList.contains('on')) cerrarForm();
+    if ($('rbg').classList.contains('on')) cerrarRep();
+    else if ($('mbg').classList.contains('on')) cerrarForm();
     else if (FICHA) cerrarFicha();
     else if ($('q').value) limpiar();
   }
@@ -571,6 +607,7 @@ function pintarFicha() {
 
   const qs = new URLSearchParams({ id: c.id, cliente: c.name, tel: c.phone || '', cuit: c.cuit || '' });
   $('dacts').innerHTML = `
+    <button class="ab b" onclick="abrirRep('${esc(c.id)}')">🔧 Nueva reparación</button>
     <a class="ab o" href="/admin/presupuesto?${qs}">📄 Nuevo presupuesto</a>
     <a class="ab g" href="/admin/facturacion">🧾 Facturar (ARCA)</a>
     <a class="ab" href="/dashboard?tab=reparaciones&q=${encodeURIComponent(c.name)}">🔧 Ver en reparaciones</a>
@@ -609,10 +646,14 @@ function pintarFicha() {
 function filaRep(r) {
   const [el, ec] = ESTADOS[r.status] || [r.status, 'p-gry'];
   const pag = (r.payment || 'pending') === 'paid' ? `<span class="pill p-grn">Pagado${r.paidDate ? ' ' + esc(r.paidDate) : ''}</span>` : (r.status !== 'cancelled' ? '<span class="pill p-red">Pendiente de pago</span>' : '');
-  return `<div class="row">
+  // NUEVO: presupuestos y facturas hechos para esta reparación
+  const pres = FICHA.presupuestos.filter(p => p.reparacion === r.code);
+  const fact = FICHA.facturas.filter(f => f.reparacion === r.code && f.resultado === 'A');
+  const docs = (pres.length ? '<span class="pill p-yel">Presupuestado</span>' : '') + (fact.length ? '<span class="pill p-grn">Facturado</span>' : '');
+  return `<div class="row${ABRIR === r.code ? ' open' : ''}">
     <div class="rh" onclick="this.parentNode.classList.toggle('open')">
       <div class="tipo rep">🔧</div>
-      <div class="rt"><b>${esc(r.device)} — ${esc(r.issue)}</b><span>${esc(r.code)} <span class="pill ${ec}">${esc(el)}</span>${pag}</span></div>
+      <div class="rt"><b>${esc(r.device)} — ${esc(r.issue)}</b><span>${esc(r.code)} <span class="pill ${ec}">${esc(el)}</span>${pag}${docs}</span></div>
       <div class="ra"><b>${esc(r.cost || 'A cotizar')}</b><span>${esc(r.date)}</span></div>
     </div>
     <div class="rd">
@@ -620,7 +661,10 @@ function filaRep(r) {
       <p style="margin-top:4px"><b>Falla:</b> ${esc(r.issue)}</p>
       ${r.diagnosis ? `<p style="margin-top:4px"><b>Diagnóstico:</b> ${esc(r.diagnosis)}</p>` : ''}
       ${r.resolution ? `<p style="margin-top:4px"><b>Resolución:</b> ${esc(r.resolution)}</p>` : ''}
-      <div class="acts"><button class="ab" onclick="navigator.clipboard.writeText('${esc(r.code)}').then(()=>aviso('Código copiado: ${esc(r.code)}'))">📋 Copiar código</button><a class="ab" href="/seguimiento" target="_blank">🔎 Seguimiento público</a></div>
+      ${pres.length ? `<p style="margin-top:4px"><b>Presupuestos:</b> ${pres.map(p => esc(p.numero) + ' (' + money(p.total) + ')').join(', ')}</p>` : ''}
+      ${fact.length ? `<p style="margin-top:4px"><b>Factura C:</b> ${fact.map(f => esc(f.numero) + ' (' + money(f.total) + ')').join(', ')}</p>` : ''}
+      <div class="acts"><a class="ab o" href="${esc(urlPresupuesto(FICHA.cliente.id, r.code))}">📄 Presupuestar</a><a class="ab g" href="${esc(urlFactura(FICHA.cliente.id, r.code))}">🧾 ${fact.length ? 'Ver / reimprimir factura' : 'Facturar (ARCA)'}</a>
+        <button class="ab" onclick="navigator.clipboard.writeText('${esc(r.code)}').then(()=>aviso('Código copiado: ${esc(r.code)}'))">📋 Copiar código</button><a class="ab" href="/seguimiento" target="_blank">🔎 Seguimiento público</a></div>
     </div>
   </div>`;
 }
@@ -741,6 +785,51 @@ async function guardarCliente() {
     if (fichaId) abrirFicha(fichaId);
   } catch (e) { aviso('No se pudo guardar: ' + e.message); }
   finally { $('f_ok').disabled = false; }
+}
+
+// ── NUEVO: reparación para el cliente elegido ───────────────
+// Guarda con el id del cliente (no por nombre), así queda siempre en su ficha.
+let REP_CLI = null, ABRIR = '';
+const urlPresupuesto = (id, code) => '/admin/presupuesto?' + new URLSearchParams({ id, reparacion: code });
+const urlFactura = (id, code) => '/dashboard?' + new URLSearchParams({ tab: 'reparaciones', facturar: code, clienteId: id });
+
+function abrirRep(id) {
+  const c = CLIENTES.find(x => x.id === id) || (FICHA && FICHA.cliente);
+  if (!c) return;
+  REP_CLI = c;
+  $('rform').reset();
+  $('r_prio').value = 'medium';
+  $('r_cli').textContent = [c.name, c.phone, c.cuit && 'CUIT/DNI ' + c.cuit].filter(Boolean).join(' · ');
+  $('rbg').classList.add('on');
+  setTimeout(() => $('r_brand').focus(), 50);
+}
+function cerrarRep() { $('rbg').classList.remove('on'); REP_CLI = null; }
+
+async function guardarRep(luego) {
+  const c = REP_CLI;
+  if (!c || $('rform').dataset.ocupado) return;
+  const issue = $('r_issue').value.trim();
+  if (!issue) { aviso('Escribí el problema o trabajo a realizar'); return $('r_issue').focus(); }
+  // "25.000", "$25.000" o "25000,50" → número (sin centavos, como en el panel)
+  const cost = $('r_cost').value.split(',')[0].replace(/\D/g, '');
+  const botones = document.querySelectorAll('.rbtn');
+  $('rform').dataset.ocupado = '1'; botones.forEach(b => b.disabled = true);
+  try {
+    const r = await fetch('/api/repairs', { method: 'POST', credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ clientId: c.id, client: c.name, deviceType: $('r_type').value, deviceBrand: $('r_brand').value.trim(),
+        deviceModel: $('r_model').value.trim(), issue, priority: $('r_prio').value, cost: cost ? Number(cost) : null }) });
+    if (r.status === 401) { cerrarRep(); cerrarFicha(); return sinAcceso(); }
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const rep = await r.json();
+    cerrarRep();
+    if (luego) { location.href = luego === 'factura' ? urlFactura(c.id, rep.code) : urlPresupuesto(c.id, rep.code); return; }
+    aviso('✅ Reparación ' + rep.code + ' guardada');
+    ABRIR = rep.code;
+    history.replaceState(null, '', '?id=' + encodeURIComponent(c.id));
+    await cargar(); // actualiza contadores y abre la ficha con la reparación nueva
+  } catch (e) { aviso('No se pudo guardar la reparación: ' + e.message); }
+  finally { delete $('rform').dataset.ocupado; botones.forEach(b => b.disabled = false); }
 }
 
 // ── Varios ─────────────────────────────────────────────────
