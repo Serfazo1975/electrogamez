@@ -146,3 +146,37 @@ export async function listDestacados(limite = 4): Promise<Producto[]> {
     LIMIT ${n}
   `)
 }
+
+export interface ProductoCarrusel {
+  id: string
+  nombre: string
+  categoria: string
+  precio: number
+  imagen: string
+  stock: boolean
+}
+
+// NUEVO: TODOS los productos para el carrusel de la portada, sin las fotos
+// adentro. Primero los que tienen stock, y entre esos los marcados con ⭐.
+export async function listCarrusel(): Promise<ProductoCarrusel[]> {
+  await ensureTable()
+  const filas = await prisma.$queryRawUnsafe<(ProductoCarrusel & { version: string | null })[]>(`
+    SELECT id, nombre, categoria, precio, stock,
+           CASE WHEN imagen LIKE 'data:%' THEN '' ELSE imagen END AS imagen,
+           CASE WHEN imagen LIKE 'data:%' THEN left(md5(imagen), 10) END AS version
+    FROM tienda_productos
+    ORDER BY stock DESC, destacado DESC, orden ASC, fecha_agregado DESC
+  `)
+  return filas.map(({ version, ...p }) => ({
+    ...p,
+    imagen: version ? `/api/productos/${p.id}/imagen?v=${version}` : p.imagen,
+  }))
+}
+
+export async function getImagenProducto(id: string): Promise<string> {
+  await ensureTable()
+  const filas = await prisma.$queryRawUnsafe<{ imagen: string }[]>(
+    `SELECT imagen FROM tienda_productos WHERE id = $1`, id
+  )
+  return filas[0]?.imagen ?? ''
+}
