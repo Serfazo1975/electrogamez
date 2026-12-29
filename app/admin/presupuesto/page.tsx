@@ -40,6 +40,7 @@ export default function PresupuestoPage() {
   const [fechaOriginal, setFechaOriginal] = useState<Date | null>(null);
   const [extraOriginal, setExtraOriginal] = useState<Record<string, any>>({});
   const [cargandoEdicion, setCargandoEdicion] = useState('');
+  const [reparacion, setReparacion] = useState(''); // NUEVO: código EG-… si se presupuesta una reparación
   // Vista previa dentro de la misma página (no depende de ventanas emergentes)
   const [preview, setPreview] = useState<{ html: string; numero: string } | null>(null);
   const [escala, setEscala] = useState(1);
@@ -101,6 +102,37 @@ export default function PresupuestoPage() {
     if (q.get('cuit')) setCuitCliente(q.get('cuit') || '');
     if (q.get('dni')) setDniCliente(q.get('dni') || '');
     if (q.get('dir')) setDireccionCliente(q.get('dir') || '');
+
+    // NUEVO: presupuestar una reparación desde la ficha (/admin/presupuesto?id=..&reparacion=EG-..)
+    const rep = q.get('reparacion');
+    const idCli = q.get('id');
+    if (rep && idCli) {
+      setCargandoEdicion(`Cargando reparación ${rep}…`);
+      fetch('/api/historial?clientId=' + encodeURIComponent(idCli), { credentials: 'include', cache: 'no-store' })
+        .then(async (r) => {
+          if (r.status === 401) throw new Error('Tenés que iniciar sesión como administrador.');
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          return r.json();
+        })
+        .then((d) => {
+          const c = d.cliente;
+          const x = (d.reparaciones || []).find((y: any) => y.code === rep);
+          if (!x) throw new Error('No se encontró la reparación ' + rep);
+          setCliente(c.name || '');
+          setTelefono(c.phone || '');
+          setCuitCliente(c.cuit || '');
+          setDireccionCliente(c.address || '');
+          setEquipo(x.device || '');
+          setItems([{
+            descripcion: `Reparación ${x.device} — ${x.issue}`, cantidad: 1,
+            precioUnitario: parseInt(String(x.cost || '').replace(/\D/g, '')) || 0,
+          }]);
+          setExtraOriginal({ reparacion: rep }); // queda vinculado a la reparación en el historial
+          setReparacion(rep);
+          setCargandoEdicion('');
+        })
+        .catch((e) => setCargandoEdicion('⚠️ ' + (e?.message || 'No se pudo cargar la reparación')));
+    }
 
     // NUEVO: abrir un presupuesto ya generado para agregarle texto o fotos
     const nro = q.get('editar');
@@ -238,6 +270,7 @@ export default function PresupuestoPage() {
   return (
     <div style={{ minHeight: '100vh', background: '#fff', color: '#1e293b' }}><div style={{ maxWidth: 920, margin: '0 auto', padding: 24, fontFamily: 'system-ui, sans-serif' }}>
       <h1 style={{ fontSize: 28, fontWeight: 800, marginBottom: 4, color: '#0f172a' }}>{editando ? `✏️ Editar presupuesto ${editando}` : '📄 Presupuesto rápido'}</h1>
+      {reparacion && <p style={{ fontSize: 14, color: '#0369a1', margin: '0 0 12px' }}>🔧 Reparación <b>{reparacion}</b></p>}
       {cargandoEdicion && (
         <div style={{ background: '#fff7ed', border: '1px solid #fdba74', color: '#9a3412', borderRadius: 10, padding: '10px 14px', marginBottom: 12, fontSize: 14 }}>{cargandoEdicion}</div>
       )}
@@ -349,6 +382,9 @@ export default function PresupuestoPage() {
       {guardado && <p style={{ fontSize: 13, margin: '0 0 12px', color: guardado.startsWith('✅') ? '#15803d' : '#b45309' }}>{guardado}</p>}
 
       <a href="/dashboard" style={{ color: '#0369a1', fontSize: 14 }}>← Volver al panel</a>
+      {!editando && clienteId && (
+        <a href={'/clientes.html?id=' + encodeURIComponent(clienteId)} style={{ color: '#0369a1', fontSize: 14, marginLeft: 16 }}>← Volver a la ficha del cliente</a>
+      )}
       {editando && clienteId && (
         <a href="/clientes.html" style={{ color: '#0369a1', fontSize: 14, marginLeft: 16 }}>← Volver a clientes</a>
       )}

@@ -115,6 +115,7 @@ export async function GET(req: NextRequest) {
       const cuit = soloDigitos(cli.cuit)
       const vinculos = docs.filter(d => d.tipo === 'factura' && perteneceA(d, cli))
       const claves = new Set(vinculos.map(d => d.numero))
+      const repDe = new Map(vinculos.map(d => [d.numero, d.extra?.reparacion || ''])) // NUEVO
       return facturas
         .filter(f => {
           const clave = `${String(f.pto_vta).padStart(5, '0')}-${String(f.cbte_nro).padStart(8, '0')}`
@@ -130,6 +131,7 @@ export async function GET(req: NextRequest) {
           resultado: f.resultado || '',
           entorno: f.entorno || '',
           items: Array.isArray(f.detalle) ? f.detalle : [],
+          reparacion: repDe.get(`${String(f.pto_vta).padStart(5, '0')}-${String(f.cbte_nro).padStart(8, '0')}`) || '',
         }))
     }
 
@@ -164,6 +166,7 @@ export async function GET(req: NextRequest) {
         items: Array.isArray(d.items) ? d.items : [],
         notas: d.notas || '',
         origen: d.extra?.origen || '',
+        reparacion: d.extra?.reparacion || '', // NUEVO: código EG-… de la reparación presupuestada
         // NUEVO: datos para mostrar en la ficha (las fotos no viajan acá)
         equipo: d.extra?.equipo || '',
         fotos: Number(d.extra?.fotos) || 0,

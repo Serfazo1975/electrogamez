@@ -29,8 +29,15 @@ export async function POST(req: NextRequest) {
     const phone = body.phone ? String(body.phone).trim() : null
     const email = body.email ? String(body.email).trim() : null
 
+    // NUEVO: si viene el id (reparación creada desde la ficha del cliente) se usa
+    // ese cliente exacto, aunque haya otro con el mismo nombre.
+    const clientId = body.clientId ? String(body.clientId) : ''
+    const elegido = clientId ? await prisma.client.findUnique({ where: { id: clientId } }) : null
+    if (clientId && !elegido) return NextResponse.json({ error: 'cliente-no-encontrado' }, { status: 404 })
+
     // Buscar cliente existente por teléfono o por nombre; si no, crearlo.
     let client =
+      elegido ??
       (phone ? await prisma.client.findFirst({ where: { phone } }) : null) ??
       (await prisma.client.findFirst({ where: { name } }))
     if (!client) {

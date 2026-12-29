@@ -261,6 +261,8 @@ export default function DashboardPage() {
 
   // NUEVO: Factura C real en ARCA desde la fila de la reparación (emitir / reimprimir)
   const [arcaRepair, setArcaRepair] = useState<Repair | null>(null)
+  // NUEVO: id del cliente cuando se llega desde su ficha (al cerrar se vuelve ahí)
+  const [arcaClienteId, setArcaClienteId] = useState('')
   const [facturasRep, setFacturasRep] = useState<Record<string, any>>({})
   useEffect(() => {
     if (!dbOn) return
@@ -268,6 +270,18 @@ export default function DashboardPage() {
       .then(r => r.ok ? r.json() : null)
       .then(d => { if (d?.vinculos) setFacturasRep(d.vinculos) })
       .catch(() => { /* sin datos: los botones funcionan igual */ })
+      // NUEVO: /dashboard?tab=reparaciones&facturar=EG-…&clienteId=… (desde la ficha del cliente).
+      // Se abre recién cuando ya se sabe si la reparación tiene factura, para no emitirla dos veces.
+      .finally(() => {
+        const q = new URLSearchParams(window.location.search)
+        const code = q.get('facturar')
+        if (!code) return
+        const r = repairs.find(x => x.code === code)
+        window.history.replaceState(null, '', '/dashboard?tab=reparaciones')
+        if (!r) { alert(`No se encontró la reparación ${code}.`); return }
+        setArcaClienteId(q.get('clienteId') || '')
+        setArcaRepair(r)
+      })
   }, [dbOn])
 
   // Filtro por estado de pago + edición de reparaciones
@@ -1315,9 +1329,12 @@ export default function DashboardPage() {
       {arcaRepair && (
         <FacturaArcaRepair
           repair={arcaRepair}
-          cliente={clients.find(c => c.name === arcaRepair.client)}
+          cliente={(arcaClienteId ? clients.find(c => c.id === arcaClienteId) : undefined) ?? clients.find(c => c.name === arcaRepair.client)}
           vinculo={facturasRep[arcaRepair.code]}
-          onClose={() => setArcaRepair(null)}
+          onClose={() => {
+            setArcaRepair(null)
+            if (arcaClienteId) window.location.href = '/clientes.html?id=' + encodeURIComponent(arcaClienteId)
+          }}
           onEmitida={(code, datos) => setFacturasRep(prev => ({ ...prev, [code]: datos }))}
         />
       )}
