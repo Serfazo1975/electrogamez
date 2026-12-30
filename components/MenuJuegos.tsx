@@ -59,7 +59,7 @@ export default function MenuJuegos() {
       {abierto && (
         <div
           id="lista-juegos"
-          className="absolute right-0 top-full mt-2 w-72 max-w-[calc(100vw-2rem)] rounded-xl border border-gray-700 bg-gray-950 p-2 shadow-2xl z-50"
+          className="absolute right-0 max-[339px]:-right-14 top-full mt-2 w-72 max-w-[calc(100vw-2rem)] rounded-xl border border-gray-700 bg-gray-950 p-2 shadow-2xl z-50"
         >
           <p className="px-3 pt-1 pb-2 text-xs text-gray-400">¿A cuál jugamos?</p>
           <button type="button" onClick={abrirElectroMan} className={OPCION}>
