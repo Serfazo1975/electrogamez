@@ -21,7 +21,8 @@ import ResenasGoogle from '@/components/ResenasGoogle'
 import MapaContacto from '@/components/MapaContacto'
 import ProductosDestacados from '@/components/ProductosDestacados'
 import JuegoArcade from '@/components/JuegoArcade'
-import AccesoArcade from '@/components/AccesoArcade'
+import MenuJuegos from '@/components/MenuJuegos'
+// El botón directo a ELECTRO-MAN (components/AccesoArcade) se conserva; ahora se entra desde MenuJuegos
 
 // ─── TIPOS ────────────────────────────────────────────────────────────────────
 
@@ -372,9 +373,8 @@ export default function Home({ initialApps = [], initialPrecios }: { initialApps
             </a>
           </div>
 
-          {/* Acceso al juego ELECTRO-MAN: joystick + escena (escritorio) / solo joystick (celular) */}
-          <AccesoArcade className="hidden md:flex" />
-          <AccesoArcade movil className="flex md:hidden" />
+          {/* Juegos: abre la lista para elegir (ELECTRO-MAN o El último barril) */}
+          <MenuJuegos />
 
           <button className="md:hidden text-gray-400 p-1" onClick={() => setMenuOpen(!menuOpen)}>
             {menuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}

@@ -1,0 +1,24 @@
+{
+  "name": "El último barril",
+  "short_name": "Último barril",
+  "description": "Un arcade gratis y sin anuncios.",
+  "lang": "es",
+  "start_url": "/juego",
+  "display": "standalone",
+  "background_color": "#1d1a33",
+  "theme_color": "#1d1a33",
+  "icons": [
+    {
+      "src": "/juego/icono-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/juego/icono-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ],
+  "id": "/juego",
+  "scope": "/juego"
+}
