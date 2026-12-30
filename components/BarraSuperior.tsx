@@ -1,6 +1,4 @@
 'use client';
-import AccesoBarril from '@/components/AccesoBarril'
-
 export default function BarraSuperior() {
   return (
     <div style={{
@@ -22,7 +20,6 @@ export default function BarraSuperior() {
           </span>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-          <AccesoBarril conTexto className="hidden md:flex min-[800px]:hidden min-[1280px]:flex" />
           <a href="tel:+542966383251" style={{ color: '#e2e8f0', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: 4, fontSize: 12 }}>
             📞 <span style={{ fontWeight: 600 }}>2966-383251</span>
           </a>
