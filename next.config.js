@@ -25,6 +25,11 @@ const nextConfig = {
     remotePatterns: [],
   },
 
+  // Juego "El último barril": archivos estáticos en public/juego
+  async rewrites() {
+    return [{ source: '/juego', destination: '/juego/index.html' }]
+  },
+
   async headers() {
     return [
       { source: '/:path*', headers: cabecerasSeguridad },

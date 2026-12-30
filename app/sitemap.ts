@@ -19,6 +19,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${BASE}/reparacion-pc-rio-gallegos`, lastModified: hoy, changeFrequency: 'monthly', priority: 0.9 },
     { url: `${BASE}/reparacion-notebook-rio-gallegos`, lastModified: hoy, changeFrequency: 'monthly', priority: 0.9 },
     { url: `${BASE}/mantenimiento-pc-rio-gallegos`, lastModified: hoy, changeFrequency: 'monthly', priority: 0.9 },
+    { url: `${BASE}/juego`,       lastModified: hoy, changeFrequency: 'monthly', priority: 0.5 },
     { url: `${BASE}/legales`,     lastModified: hoy, changeFrequency: 'yearly',  priority: 0.3 },
   ]
 }

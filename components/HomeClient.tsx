@@ -22,6 +22,7 @@ import MapaContacto from '@/components/MapaContacto'
 import ProductosDestacados from '@/components/ProductosDestacados'
 import JuegoArcade from '@/components/JuegoArcade'
 import AccesoArcade from '@/components/AccesoArcade'
+import AccesoBarril from '@/components/AccesoBarril'
 
 // ─── TIPOS ────────────────────────────────────────────────────────────────────
 
@@ -375,6 +376,8 @@ export default function Home({ initialApps = [], initialPrecios }: { initialApps
           {/* Acceso al juego ELECTRO-MAN: joystick + escena (escritorio) / solo joystick (celular) */}
           <AccesoArcade className="hidden md:flex" />
           <AccesoArcade movil className="flex md:hidden" />
+          {/* Segundo juego: El último barril (/juego). Donde este menú no tiene lugar, el acceso está en BarraSuperior */}
+          <AccesoBarril className="flex md:hidden min-[800px]:flex min-[1280px]:hidden" />
 
           <button className="md:hidden text-gray-400 p-1" onClick={() => setMenuOpen(!menuOpen)}>
             {menuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
