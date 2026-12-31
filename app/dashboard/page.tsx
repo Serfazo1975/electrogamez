@@ -166,11 +166,16 @@ export default function DashboardPage() {
   // Cargar datos reales desde la base al abrir el dashboard
   useEffect(() => {
     let active = true
-    Promise.all([
+    // NUEVO: antes de cargar se unen los clientes repetidos (se ven y deshacen en Historial clientes →
+    // "Unificados"). Si falla, se carga igual. En las vistas previas no: usan los datos reales.
+    const unificar = window.location.hostname.endsWith('.netlify.app')
+      ? Promise.resolve()
+      : apiJSON('POST', '/api/clients/unificar', {}).catch(() => {})
+    unificar.then(() => Promise.all([
       apiJSON('GET', '/api/repairs'),
       apiJSON('GET', '/api/clients'),
       apiJSON('GET', '/api/parts'),
-    ])
+    ]))
       .then(([r, c, p]) => {
         if (!active) return
         setRepairs(r); setClients(c); setParts(p); setDbOn(true)
