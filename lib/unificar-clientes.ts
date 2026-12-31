@@ -20,9 +20,11 @@ export function claveDoc(v: unknown) {
   // CUIT de persona: contiene el DNI (20-21429328-6 = DNI 21429328)
   return d.length === 11 && /^2/.test(d) ? d.slice(2, 10).replace(/^0+/, '') : d
 }
+// Teléfonos del propio taller: se cargan en clientes sin número, no identifican a nadie
+const TEL_TALLER = new Set(['1156975880', '2966383251'])
 export function claveTel(v: unknown) {
   const d = digitos(v).slice(-10)
-  return d.length < 8 || repetido(d) ? '' : d
+  return d.length < 8 || repetido(d) || TEL_TALLER.has(d) ? '' : d
 }
 const GENERICOS = new Set(['consumidorfinal', 'sinnombre', 'usuario', 'cliente', 'clientes', 'prueba', 'test', 'nn', 'particular'])
 export function claveNombre(v: unknown) {

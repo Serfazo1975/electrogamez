@@ -10,6 +10,7 @@ import { agrupar, claveDoc, claveNombre, claveTel, par, type Cli } from '@/lib/u
 // pasan al cliente que queda. Lo unido se resguarda completo en la tabla
 // NUEVA clientes_unificados y se puede deshacer.
 //   POST {}               → unifica lo que corresponda
+//   POST { unir: [id que queda, id que se suma] } → une dos a mano
 //   POST { deshacer: 12 } → vuelve a separar esa unión (y no la repite)
 // ============================================================
 
@@ -48,7 +49,8 @@ async function historial(tx: any) {
   }
 }
 
-async function unificar(tx: any) {
+// Sin "aMano" une los repetidos que detecta; con "aMano" une solo esos dos.
+async function unificar(tx: any, aMano?: string[]) {
   const clientes: Cli[] = await tx.$queryRawUnsafe(
     `SELECT c.id, c.name, c.phone, c.email, c.address, c.notes, c.cuit, c."condIva", c."createdAt",
             (SELECT count(*)::int FROM "Repair" r WHERE r."clientId" = c.id) AS repairs
@@ -59,7 +61,8 @@ async function unificar(tx: any) {
     const ids = [d.principal_id, ...d.datos.unidos.map((u: any) => u.id)]
     ids.forEach((a, i) => ids.slice(i + 1).forEach(b => excluidos.add(par(a, b))))
   }
-  const grupos = agrupar(clientes, excluidos)
+  const elegidos = (aMano ?? []).map(id => clientes.find(c => c.id === id)).filter((c): c is Cli => !!c)
+  const grupos = aMano ? (elegidos.length === 2 && elegidos[0] !== elegidos[1] ? [elegidos] : []) : agrupar(clientes, excluidos)
   if (!grupos.length) return 0
   const docs: any[] = (await existeDocs(tx))
     ? await tx.$queryRawUnsafe(`SELECT id, cliente_id, nombre, telefono, cuit FROM cliente_documentos`) : []
@@ -130,6 +133,10 @@ export async function POST(req: NextRequest) {
       if (body.deshacer) {
         const error = await deshacer(tx, Number(body.deshacer) || 0)
         return error ? { error } : { nuevas: 0, ...(await historial(tx)) }
+      }
+      if (Array.isArray(body.unir)) {
+        const n = await unificar(tx, body.unir.map(String))
+        return n ? { nuevas: n, ...(await historial(tx)) } : { error: 'No se encontraron los dos clientes a unir.' }
       }
       const nuevas = await unificar(tx)
       return { nuevas, ...(await historial(tx)) }

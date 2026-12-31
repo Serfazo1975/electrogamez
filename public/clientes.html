@@ -355,6 +355,18 @@ mark{background:rgba(250,204,21,.25);color:#fde68a;border-radius:3px;padding:0 1
   </form>
 </div>
 
+<!-- ── NUEVO: unir a mano dos clientes ── -->
+<div class="modal-bg" id="jbg">
+  <div class="modal">
+    <div class="mh"><h2>Unir con otro cliente</h2><button onclick="cerrarUnir()" title="Cerrar (Esc)" style="color:var(--g400)"><svg class="i"><use href="#i-x"/></svg></button></div>
+    <div class="mb">
+      <p style="font-size:13px;color:var(--g300)">Queda <b id="j_q"></b>. El que elijas se suma a su ficha con todo su historial. Se puede deshacer desde "Unificados".</p>
+      <div><label for="j_sel">Cliente que se suma</label><select id="j_sel"></select></div>
+      <div class="mf"><button class="btn-sec" onclick="cerrarUnir()">Cancelar</button><button class="btn-grad" id="j_ok" onclick="unirClientes()">Unir</button></div>
+    </div>
+  </div>
+</div>
+
 <!-- ── NUEVO: clientes unificados (con deshacer) ── -->
 <div class="modal-bg" id="ubg">
   <div class="modal rep">
@@ -554,7 +566,8 @@ $('orden').addEventListener('change', render);
 document.addEventListener('keydown', e => {
   if (e.key === '/' && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) { e.preventDefault(); $('q').focus(); }
   if (e.key === 'Escape') {
-    if ($('ubg').classList.contains('on')) cerrarUniones();
+    if ($('jbg').classList.contains('on')) cerrarUnir();
+    else if ($('ubg').classList.contains('on')) cerrarUniones();
     else if ($('rbg').classList.contains('on')) cerrarRep();
     else if ($('mbg').classList.contains('on')) cerrarForm();
     else if (FICHA) cerrarFicha();
@@ -627,6 +640,7 @@ function pintarFicha() {
     <a class="ab" href="/dashboard?tab=reparaciones&q=${encodeURIComponent(c.name)}">🔧 Ver en reparaciones</a>
     ${wa.length >= 8 ? `<a class="ab w" target="_blank" rel="noopener" href="https://wa.me/549${wa}">💬 WhatsApp</a>` : ''}
     <button class="ab" onclick="abrirForm('${esc(c.id)}')">✏️ Editar datos</button>
+    <button class="ab" onclick="abrirUnir()">🔗 Unir con otro cliente</button>
     <button class="ab" onclick="exportarCSV()">⬇️ Exportar CSV</button>
     <button class="ab" onclick="window.print()">🖨️ Imprimir ficha</button>`;
 
@@ -868,6 +882,23 @@ async function unificarClientes() {
     const j = await pedirUnificar({});
     if (j.nuevas) aviso(`🔗 Se unificaron clientes repetidos (${j.nuevas}). Podés verlo en "Unificados"`);
   } catch (e) { console.warn('Unificar clientes:', e.message); } // la lista se muestra igual
+}
+function abrirUnir() {
+  const c = FICHA.cliente;
+  $('j_q').textContent = c.name;
+  $('j_sel').innerHTML = '<option value="">Elegí un cliente…</option>' + CLIENTES.filter(x => x.id !== c.id)
+    .sort((a, b) => a.name.localeCompare(b.name, 'es'))
+    .map(x => `<option value="${esc(x.id)}">${esc([x.name, x.phone, x.cuit && 'CUIT/DNI ' + x.cuit, (x.repairs || 0) + ' rep.'].filter(Boolean).join(' · '))}</option>`).join('');
+  $('jbg').classList.add('on');
+}
+function cerrarUnir() { $('jbg').classList.remove('on'); }
+async function unirClientes() {
+  const queda = FICHA.cliente.id, suma = $('j_sel').value;
+  if (!suma) return aviso('Elegí el cliente que se suma');
+  $('j_ok').disabled = true;
+  try { await pedirUnificar({ unir: [queda, suma] }); cerrarUnir(); await cargar(); aviso('🔗 Clientes unidos'); }
+  catch (e) { aviso(e.message); }
+  finally { $('j_ok').disabled = false; }
 }
 function verUniones() {
   $('ulist').innerHTML = '<p style="font-size:12px;color:var(--g400)">Las reparaciones, presupuestos y facturas pasaron al cliente que quedó. Al deshacer se separan de nuevo y no se vuelven a unir solos.</p>' +
