@@ -17,7 +17,7 @@ window.claude={use:async n=>!(await ready())?null:n==='user'?{id:async()=>'admin
 </script>
 
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Banco de Pruebas</title>
+<title>Placa Viva</title>
 <meta name="claude:search" content="Herramienta de diagnóstico para taller de consolas y PC. Se elige un equipo, desde consolas clásicas hasta actuales, se marcan las pruebas que pasan o fallan y muestra la causa probable y una ficha dibujada con dónde medir y qué valor esperar. Tiene buscador de fallas, lista de precios y caja. Guarda fichas de reparación, busca dentro de los PDF propios del usuario, controla mediciones de voltaje y arma el informe para WhatsApp. Incluye fotos reales de placas de Repair Wiki. Colores petróleo y naranja.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
 <style>
@@ -78,9 +78,23 @@ nav svg,#tiles,#fallas{display:none}
 .app .tile[aria-pressed=true],.app .fa[aria-pressed=true]{border-color:var(--ok);box-shadow:0 0 0 1px var(--ok)}
 .app .fa{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;width:100%;text-align:left;justify-items:start;align-items:center;padding:14px 16px;border-radius:14px;margin-bottom:10px}
 </style>
-<header><div class="w"><div class="hd"><h1>Banco de Pruebas</h1><a id="volver" href="/dashboard" style="margin-left:auto;color:inherit;font-size:14px;font-weight:600;white-space:nowrap">← Panel</a><button type="button" id="est"></button></div><p>ELECTROGAMEZ · consolas y PC, de las clásicas a las actuales</p>
-<nav aria-label="Secciones"><button data-v="diag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6a4 4 0 0 0 8 0V4M8 14v2a5 5 0 0 0 10 0v-2M18 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4"/></svg><span>Diagnóstico</span></button><button data-v="bib"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7"/></svg><span>Mis PDF</span></button><button data-v="fichas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6v3H9zM7 5H5v16h14V5h-2M9 12h6M9 16h4"/></svg><span>Fichas</span></button><button data-v="med"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17a8 8 0 1 1 16 0M12 17l4-5M3 20h18"/></svg><span>Mediciones</span></button><button data-v="caja"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h15v13H4zM4 7l11-4v4M15 13h4"/></svg><span>Caja</span></button></nav></div></header>
+<header><div class="w"><div class="hd"><h1>Placa Viva</h1><a id="volver" href="/dashboard" style="margin-left:auto;color:inherit;font-size:14px;font-weight:600;white-space:nowrap">← Panel</a><button type="button" id="est"></button></div><p>ELECTROGAMEZ · consolas y PC, de las clásicas a las actuales</p>
+<nav aria-label="Secciones"><button data-v="diag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6a4 4 0 0 0 8 0V4M8 14v2a5 5 0 0 0 10 0v-2M18 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4"/></svg><span>Diagnóstico</span></button><button data-v="pla"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v14H5zM9 9h6v6H9zM9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg><span>Placas</span></button><button data-v="bib"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7"/></svg><span>Mis PDF</span></button><button data-v="fichas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6v3H9zM7 5H5v16h14V5h-2M9 12h6M9 16h4"/></svg><span>Fichas</span></button><button data-v="med"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17a8 8 0 1 1 16 0M12 17l4-5M3 20h18"/></svg><span>Mediciones</span></button><button data-v="caja"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h15v13H4zM4 7l11-4v4M15 13h4"/></svg><span>Caja</span></button></nav></div></header>
 <main class="w">
+<style>.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}.chips button{flex:none}.chips [aria-pressed=true]{border-color:var(--ok);color:var(--ok)}
+#pg2{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));margin-block:12px}#pg2 button{padding:0;overflow:hidden;display:grid;grid-template-rows:120px auto;text-align:left;justify-items:stretch}#pg2 img{width:100%;height:120px;object-fit:cover}#pg2 span{padding:8px;font-size:13px;font-weight:400;line-height:1.3;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.mifoto{display:block;text-align:center}
+#qzz{padding:0;width:100vw;height:100dvh;max-width:none;max-height:none;border:0;background:var(--bg);color:var(--ink)}#qzz[open]{display:flex;flex-direction:column}.vh{display:flex;gap:8px;padding:8px}.vh button{flex:1}#qzm[aria-pressed=true]{background:var(--ok);color:var(--bg)}
+#qzs{flex:1 1 55%;min-height:0;overflow:hidden;touch-action:none;background:#000;position:relative}#qzw{position:absolute;left:0;top:0;transform-origin:0 0}#qzi{display:block;max-width:none;-webkit-user-drag:none;user-select:none}
+#qzp i{position:absolute;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;background:#6d28d9;color:#fff;border:2px solid #fff;display:grid;place-items:center;font:700 13px sans-serif;font-style:normal;pointer-events:none}#qzp i.ok{background:#0b7350}#qzp i.mal{background:#b3261e}#qzp i.sel{box-shadow:0 0 0 5px #ffe14d}
+.vb{flex:0 1 40%;overflow:auto;padding:8px 14px calc(12px + env(safe-area-inset-bottom,0px))}#qzl{padding-left:0;list-style:none}#qzl li{display:flex;gap:8px;align-items:center;border-top:1px solid var(--line);padding-block:6px}#qzl li button:first-child{flex:1;text-align:left}
+/* tema violeta */
+:root.app.viva{--bg:light-dark(#f7f5ff,#0e0b1a);--ink:light-dark(#1c1533,#efecff);--soft:light-dark(#e9e4fb,#261f45);--mut:light-dark(#574d75,#aea6cf);--line:light-dark(#d3cbee,#332a57);--card:light-dark(#fff,#181330);--ok:light-dark(#6d28d9,#5ee6d0);--acc:light-dark(#1d5fbf,#c4b5fd);--pet:#3b1d7a}
+.app.viva .main{background:#6d28d9;border-color:#6d28d9}
+.app.viva .tile,.app.viva .fa{transition:transform .12s}.app.viva .tile:active,.app.viva .fa:active{transform:scale(.97)}
+@media(prefers-reduced-motion:reduce){.app.viva .tile,.app.viva .fa{transition:none}}
+.app nav button{min-width:0;font-size:11px}.app nav svg{width:44px}</style>
+
 <style>
 .two{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
 .t{border-top:1px solid var(--line);padding-block:14px;display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
@@ -116,7 +130,7 @@ nav svg,#tiles,#fallas{display:none}
 #ac{padding:0;border:0;display:block;background:none}
 </style>
 <div id="ans" hidden><h3>Respuesta en tus PDF</h3><p id="am" class="mut" role="status"></p><button id="ag" hidden>Cargar mis PDF</button><div id="ah" hidden><b id="at" style="font-size:19px"></b><p class="mut" id="as"></p></div><div id="ax"></div><button id="ac" hidden aria-label="Ver la página en grande"><canvas id="av"></canvas></button><div class="ch" id="al"></div></div>
-<div class="pc" id="pc" hidden></div>
+<div id="cb"></div><div class="pc" id="pc" hidden></div>
 <div class="row"><button class="main" id="toF">Pasar a una ficha</button><button id="toB">Buscar en mis PDF</button><button id="clr">Limpiar pruebas</button></div>
 <details><summary style="min-height:44px;font-weight:600;cursor:pointer">Método de trabajo</summary><ol style="padding-left:22px;margin:0">
 <li>Sacale fotos y anotá el número de serie antes de abrir.</li><li>Hacelo fallar vos y registrá en qué momento pasa.</li><li>Reemplazá de a una pieza por otra que sepas que anda.</li><li>En cada etapa medí la entrada y después la salida: la falla está donde entra bien y sale mal.</li><li>Antes de pedir el repuesto, compará el costo con lo que vale el equipo y avisale al cliente.</li><li>Al terminar, dejalo funcionando un rato largo y sacá otra foto.</li></ol></details>
@@ -160,8 +174,12 @@ form{display:grid;gap:14px}dialog{border:0}
 <div id="cw"><canvas id="cv"></canvas></div></div></div>
 </section>
 <style>.m{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:4px 14px;border-top:1px solid var(--line);padding-block:12px;align-items:center}.m output{font-weight:600;grid-column:1/-1}.m output:empty{display:none}.m .bad{color:var(--acc)}.m .good{color:var(--ok)}</style>
+<section id="pla" hidden><h2>Placas</h2><p class="mut">Tocá una foto para acercarla y marcar puntos con lo que medís.</p>
+<div id="pf2" class="chips"></div><div id="pg2"></div>
+<label class="btn mifoto">Agregar foto de una placa mía<input id="mf" type="file" accept="image/*" hidden></label></section>
 <section id="med" hidden><div><h2>Control de mediciones</h2><p class="mut">Escribí lo que marca el tester y te dice si está en rango.</p></div>
 <div id="ms"></div>
+<style>.vr{display:grid;grid-template-columns:104px minmax(0,1fr);gap:10px;align-items:center;border-top:1px solid var(--line);padding-block:8px}.vr b{border:2px solid;border-radius:6px;padding:4px 2px;text-align:center;font-size:14px}.vr .ok{color:light-dark(#146c2e,#6fdc8c)}.vr .ojo{color:light-dark(#7a5b00,#ffd45c)}.vr .mal{color:light-dark(#b3261e,#ff8a80)}.vr .como{color:var(--acc)}.cas{border:2px solid var(--line);border-radius:12px;padding:12px;margin-block:12px}.cas summary{font-weight:700;cursor:pointer}.cas h4{margin:14px 0 6px}.cas li{margin-block:4px}.cas ul,.cas ol{margin:0;padding-left:20px}.cas img{display:block;width:100%;height:auto;border-radius:8px}</style><div><h2>Valores de referencia</h2><p class="mut">Si lo que medís no coincide, ahí está la falla. Medí siempre el lado sano y el que falla.</p><h3>Joysticks</h3><div class="vr"><b class="ok">4,2 V</b><span>Batería recién cargada (DualShock 4, DualSense, Joy-Con, Pro).</span></div><div class="vr"><b class="ok">3,7 V</b><span>Batería en uso normal.</span></div><div class="vr"><b class="ojo">&lt; 3,5 V</b><span>Batería baja: puede desconectarse o no sincronizar.</span></div><div class="vr"><b class="mal">&lt; 3 V</b><span>Batería agotada. En 0 V está muerta.</span></div><div class="vr"><b class="ok">5 V</b><span>En el puerto con el cable puesto. Si se corta al moverlo, revisá el puerto.</span></div><div class="vr"><b class="ok">3 V</b><span>Joystick de Xbox con 2 pilas de 1,5 V, en los contactos.</span></div><div class="vr"><b class="como">≈10 kΩ</b><span>Potenciómetro del DualShock 4, entre patas 1 y 3.</span></div><div class="vr"><b class="como">Pocos Ω</b><span>Motor de vibración sano. Abierto o en cero está mal.</span></div><div class="vr"><b class="como">Pita</b><span>Botón: hay continuidad solo mientras lo apretás.</span></div><h3>Consolas</h3><div class="vr"><b class="ok">Continuidad</b><span>Fusible sano (medir desenchufada).</span></div><div class="vr"><b class="mal">Abierto</b><span>Fusible quemado: buscá el corto antes de cambiarlo.</span></div><div class="vr"><b class="mal">≈0 Ω</b><span>Salida de la fuente contra masa: hay un corto.</span></div><div class="vr"><b class="ok">Estable</b><span>Salida de la fuente jugando, sin caídas.</span></div><div class="vr"><b class="ok">5 V</b><span>USB del frente con la consola encendida.</span></div><div class="vr"><b class="ok">3 V</b><span>Pila del reloj. Con menos de 2,5 V, cambiala.</span></div><div class="vr"><b class="como">Diodo</b><span>Pines HDMI: compará con una placa sana. El distinto marca la línea dañada.</span></div><div class="vr"><b class="ojo">&lt; 10 %</b><span>Espacio libre en disco: con menos, se pone lento.</span></div></div>
 <div><h2>Tensiones por equipo</h2><label style="margin-top:12px">Equipo<select id="te"></select></label><div id="tv" style="margin-top:12px"></div></div>
 <p class="warn">Una fuente conmutada en 220 V puede guardar más de 300 V en el capacitor primario, aun desenchufada. Descargala y verificá con el tester antes de tocar.</p></section>
 <style>.tot{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;background:var(--pet);color:#fff;border-radius:8px;padding:16px}.tot b{display:block;font:700 26px/1.1 "Barlow Semi Condensed",Barlow,sans-serif}.mv{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 12px;align-items:center;border-top:1px solid var(--line);padding-block:8px}.mv b.s{color:var(--acc)}</style>
@@ -170,6 +188,9 @@ form{display:grid;gap:14px}dialog{border:0}
 <div id="cl"></div>
 <div><h2>Mis precios</h2><p class="mut">Repuestos y mano de obra. Los elegís desde la ficha y se suman al presupuesto.</p></div>
 <form id="pf"><div class="two"><label>Trabajo o repuesto<input id="p-n" autocomplete="off"></label><label>Precio ($)<input id="p-m" inputmode="decimal" autocomplete="off"></label></div><div class="row"><button class="main" id="p-s">Guardar precio</button><button type="button" id="p-w">Traer los de mi web</button></div></form><div id="pl"></div></section>
+<dialog id="qzz" aria-label="Placa"><div class="vh"><button type="button" id="qzc">Cerrar</button><button type="button" id="qzm" aria-pressed="false">Marcar punto</button><button type="button" id="qz1">Ver entera</button></div>
+<div id="qzs"><div id="qzw"><img id="qzi" alt=""><div id="qzp"></div></div></div>
+<div class="vb"><p id="qzd"></p><form id="qzf" hidden><label>Qué punto y cuánto marca<input id="qzt" maxlength="80" placeholder="Ej: bobina 5 V, mide 4,98 V" autocomplete="off"></label><div class="pf"><button type="button" data-e="ok">Bien</button><button type="button" data-e="mal">Mal</button></div></form><ol id="qzl"></ol><button type="button" id="qzx" hidden>Borrar esta foto</button></div></dialog>
 <dialog id="fz" aria-label="Foto ampliada"><button id="fc">Cerrar</button><div><img id="fg" alt=""></div></dialog>
 <p id="msg" role="status" style="margin-top:16px;font-weight:600"></p>
 </main>
@@ -314,6 +335,7 @@ antena:['Conexión inalámbrica',R(24,84,96,50,'b',22)+C(50,104,8,'g')+C(94,104,
 const VF={xc:'Lo que marca la placa en cada salida',ps1:'Lo que marca la placa o la etiqueta',ps2:'Según etiqueta: 12 V en Fat, 8,5 V en Slim',ps3:'11,4 a 12,6 V encendida; unos 5 V en espera',x360:'11,4 a 12,6 V encendida; unos 5 V en espera',ps4:'11,4 a 12,6 V encendida; unos 5 V en espera',ps5:'11,4 a 12,6 V',xone:'11,4 a 12,6 V encendida; unos 5 V en espera'};
 const PR={toma:'Toma y cable',fusible:'Fusible de la fuente',fuente:'Salidas de la fuente|Luz roja en espera|Fuente o transformador|Fuente|Fuente externa|Reinicio de fuente',atx:'Tensión de espera|Otra fuente',hdmi:'Cable y televisor|Conector HDMI',hdmichip:'Circuito HDMI',corto:'Cortos en la placa|Mínimo',polvo:'Ventilación|Dos luces|Colectores de polvo|Temperatura',fan:'Ventilador',pasta:'Pasta térmica',metal:'Metal líquido',disco:'Disco de almacenamiento|Arranque sin disco|Discos IDE',juego:'Otro disco',lente:'Lente|CD y DVD por separado|Blu-ray y DVD',carro:'Mecánica|Prueba de posición|Lectora original',contactos:'Otra memory card|Contactos del puerto|Otro cartucho|Ranura|Conexión del lector',av:'Cable AV|Conector AV|Cuatro luces',seguro:'Salida de video|Modo recuperación|Modo seguro|Actualizaciones|Otro juego|Baja resolución|Reinstalación|Código',chip:'Prueba en frío|Tres luces|Una luz|APU',capacitor:'Capacitores de alimentación|Capacitores',boton:'Botón de encendido|Pitido al encender|Apagado forzado|Restablecer|Botón|Descarga',usbc:'Cargador|Puerto USB-C|Consumo|Cable|Puerto|Por cable',bateria:'Batería',stick:'Calibración|Limpieza|Desgaste',ram:'Memoria|Video|Pitidos o luces|Ranuras',pila:'BIOS|Pila CMOS',jack:'Conector de carga',pantalla:'Monitor externo|Linterna|Flex',antena:'Otra consola'};
 const PK={};for(const k in PR)for(const n of PR[k].split('|'))PK[n]=k;
+const FC={"ps1-1000": ["Foto: Evan-Amos, dominio público, Wikimedia Commons, reducida.", "https://commons.wikimedia.org/wiki/File:Sony-PlayStation-SCPH-1000-Motherboard-Top.jpg"], "ps1-1002": ["Foto: Antoinebercovici, CC BY-SA 4.0, Wikimedia Commons, reducida.", "https://commons.wikimedia.org/wiki/File:Sony_Playstation_1_SCPH-1002_motherboard_top.jpg"], "ps1-5502": ["Foto: Antoinebercovici, CC BY-SA 4.0, Wikimedia Commons, reducida.", "https://commons.wikimedia.org/wiki/File:Sony_Playstation_1_SCPH-5502_motherboard_top.jpg"], "ps1-5502b": ["Foto: Antoinebercovici, CC BY-SA 4.0, Wikimedia Commons, reducida.", "https://commons.wikimedia.org/wiki/File:Sony_Playstation_1_SCPH-5502_motherboard_bottom.jpg"], "ps1-7002": ["Foto: Antoinebercovici, CC BY-SA 4.0, Wikimedia Commons, reducida.", "https://commons.wikimedia.org/wiki/File:Sony_Playstation_1_SCPH-7002_motherboard_top.jpg"], "ps1-7502": ["Foto: Antoinebercovici, CC BY-SA 4.0, Wikimedia Commons, reducida.", "https://commons.wikimedia.org/wiki/File:Sony_Playstation_1_SCPH-7502_motherboard_top.jpg"], "ps1-9002": ["Foto: Antoinebercovici, CC BY-SA 4.0, Wikimedia Commons, reducida.", "https://commons.wikimedia.org/wiki/File:Sony_Playstation_1_SCPH-9002_motherboard_top.jpg"], "psone": ["Foto: Evan-Amos, dominio público, Wikimedia Commons, reducida.", "https://commons.wikimedia.org/wiki/File:Sony-PSone-Motherboard-01.jpg"], "ps2-39001": ["Foto: Draconichiaro, CC BY-SA 4.0, Wikimedia Commons, reducida.", "https://commons.wikimedia.org/wiki/File:SCPH-39001_Motherboard_(PS2_GH-019).png"], "ps2-39001b": ["Foto: TheCreeperAssassin, CC BY-SA 4.0, Wikimedia Commons, reducida.", "https://commons.wikimedia.org/wiki/File:SCPH39001-Motherboard-Bottom.jpg"], "ps2-70001": ["Foto: Evan-Amos, dominio público, Wikimedia Commons, reducida.", "https://commons.wikimedia.org/wiki/File:Sony-PlayStation2-SCPH-70001-Motherboard-Top.jpg"], "ps2-slim": ["Foto: Sillent DX, CC BY 3.0, Wikimedia Commons, reducida.", "https://commons.wikimedia.org/wiki/File:PlayStation_2_slim%27s_motherboard_(top)_2.png"], "xbox-orig": ["Foto: Evan-Amos, dominio público, Wikimedia Commons, reducida.", "https://commons.wikimedia.org/wiki/File:Xbox-Motherboard-FL.jpg"], "x360-xenon": ["Foto: jnftech, CC BY-SA 4.0, Wikimedia Commons, reducida.", "https://commons.wikimedia.org/wiki/File:Xbox-360-Xenon-Motherboard.jpg"], "x360-s": ["Foto: Raimond Spekking, CC BY-SA 4.0, Wikimedia Commons, reducida.", "https://commons.wikimedia.org/wiki/File:Xbox_360_S,_model_1439_-_motherboard-0325.jpg"], "nes": ["Foto: Evan-Amos, dominio público, Wikimedia Commons, reducida.", "https://commons.wikimedia.org/wiki/File:Nintendo-Entertainment-System-NES-Motherboard-FL.jpg"], "dslite": ["Foto: Evan-Amos, dominio público, Wikimedia Commons, reducida.", "https://commons.wikimedia.org/wiki/File:Nintendo-DS-Lite-Motherboard-Top.jpg"], "psp": ["Foto: Evan-Amos, dominio público, Wikimedia Commons, reducida.", "https://commons.wikimedia.org/wiki/File:Sony-PSP-1001-Motherboard-Top.jpg"]};
 const fiOf=n=>S.eq==='pc'&&n==='Fuente'?'atx':S.eq==='nb'&&n==='Cargador'?'jack':PK[n];
 // Fotos reales de placas: Repair Wiki, licencia CC BY-SA 3.0. [archivo, equipo, fichas, fallas o nada, descripción, página de origen]
 const FO=[
@@ -340,6 +362,25 @@ const FO=[
 ['joycon-resistencias','joy','corto','Joy-Con','Resistencias del convertidor del riel: 100 kΩ y 22 kΩ. Si las dos dan unos 18 kΩ, falla el capacitor.','Nintendo_Switch'],
 ['joycon-convertidor-1','joy','corto contactos','Joy-Con','Convertidor de uno de los rieles, marcado en la placa de la consola.','Nintendo_Switch'],
 ['joycon-convertidor-2','joy','corto contactos','Joy-Con','Convertidor del otro riel, en la placa de la consola.','Nintendo_Switch']];
+FO.push(
+['ps1-1000','ps1','','',"PlayStation SCPH-1000, placa PU-7, cara superior.",''],
+['ps1-1002','ps1','','',"PlayStation SCPH-1002, cara superior.",''],
+['ps1-5502','ps1','','',"PlayStation SCPH-5502, placa PU-18, cara superior.",''],
+['ps1-5502b','ps1','','',"PlayStation SCPH-5502, cara inferior.",''],
+['ps1-7002','ps1','','',"PlayStation SCPH-7002, placa PU-20, cara superior.",''],
+['ps1-7502','ps1','','',"PlayStation SCPH-7502, placa PU-22, cara superior.",''],
+['ps1-9002','ps1','','',"PlayStation SCPH-9002, placa PU-23, cara superior.",''],
+['psone','ps1','','',"PSone, la versión chica.",''],
+['ps2-39001','ps2','','',"PlayStation 2 SCPH-39001, placa GH-019.",''],
+['ps2-39001b','ps2','','',"PlayStation 2 SCPH-39001, cara inferior.",''],
+['ps2-70001','ps2','','',"PlayStation 2 slim SCPH-70001, cara superior.",''],
+['ps2-slim','ps2','','',"PlayStation 2 slim, cara superior.",''],
+['xbox-orig','xc','','',"Xbox clásica, placa completa.",''],
+['x360-xenon','x360','','',"Xbox 360, placa Xenon (primer modelo).",''],
+['x360-s','x360','','',"Xbox 360 S, modelo 1439.",''],
+['nes','nes','','',"Nintendo NES, placa principal.",''],
+['dslite','ds','','',"Nintendo DS Lite, cara superior.",''],
+['psp','psp','','',"PSP 1001, placa principal.",'']);
 const fotos=k=>{const a=FO.filter(f=>f[1]===S.eq&&f[2].split(' ').includes(k)&&S.sy.startsWith(f[3]));return a.length?`<div><h4>Placa real</h4>${a.map(f=>`<figure><button class="fb" data-f="${f[0]}" aria-label="Ampliar: ${f[4]}"><img src="banco-fotos/${f[0]}.jpg" alt="${f[4]}" loading="lazy"></button><figcaption>${f[4]} <span class="mut">Foto: <a href="https://repair.wiki/w/${f[5]}">Repair Wiki</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/deed.es">CC BY-SA 3.0</a></span></figcaption></figure>`).join('')}</div>`:''};
 function fichas(){const ks=[...new Set(tests().filter((t,i)=>S.r[i]==='mal').map(t=>fiOf(t[0])))];
  $('fm').innerHTML=ks.map(k=>{const[t,d,m,p,w]=FI[k];return`<article class="fi"><h3>${t}</h3><svg viewBox="0 0 340 190" role="img" aria-label="Dibujo: ${t}">${d}</svg>${fotos(k)}<div><h4>Qué medir</h4>${m.map(x=>`<div class="mr"><span>${x[0]}<span class="mut" style="display:block">${x[1]}</span></span><b>${x[2].replace('@F',VF[S.eq]||'Lo que dice la etiqueta')}</b><span class="mut">Si no: ${x[3]}</span></div>`).join('')}</div><div><h4>Paso a paso</h4><ol>${p.map(x=>`<li>${x}</li>`).join('')}</ol></div>${w?`<p class="warn">${w}</p>`:''}</article>`}).join('')}
@@ -374,10 +415,11 @@ function cards(){const g={};for(const k in E)(g[E[k][1]]??=[]).push(k);
 const pick=(el,v)=>{$(el).value=v;$(el).dispatchEvent(new Event('change',{bubbles:true}))};
 $('tiles').onclick=e=>{const b=e.target.closest('.tile');if(b){pick('eq',b.dataset.k);$('fallas').scrollIntoView({block:'start'})}};
 $('fallas').onclick=e=>{const b=e.target.closest('.fa');if(b){pick('sy',b.dataset.s);$('dt').scrollIntoView({block:'start'})}};
-const skin=a=>{document.documentElement.classList.toggle('app',a);$('est').textContent=a?'Diseño clásico':'Diseño nuevo'};
-let nuevo=true;try{nuevo=localStorage.getItem('banco-estilo')!=='clasico'}catch{}skin(nuevo);
-$('est').onclick=()=>{nuevo=!nuevo;skin(nuevo);try{localStorage.setItem('banco-estilo',nuevo?'app':'clasico')}catch{}};
-function view(v){S.v=v;scrollTo(0,0);if(v==='med')tens();for(const i of['diag','bib','fichas','med','caja'])$(i).hidden=i!==v;document.querySelectorAll('nav button').forEach(b=>b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));say('')}
+const TEMAS=['viva','verde','clasico'],NT={viva:'Tema violeta',verde:'Tema verde',clasico:'Diseño clásico'};
+const skin=t=>{const r=document.documentElement.classList;r.toggle('app',t!=='clasico');r.toggle('viva',t==='viva');$('est').textContent=NT[TEMAS[(TEMAS.indexOf(t)+1)%3]]};
+let tema='viva';try{const g=localStorage.getItem('banco-tema');if(TEMAS.includes(g))tema=g}catch{}skin(tema);
+$('est').onclick=()=>{tema=TEMAS[(TEMAS.indexOf(tema)+1)%3];skin(tema);try{localStorage.setItem('banco-tema',tema)}catch{}};
+function view(v){S.v=v;scrollTo(0,0);if(v==='med')tens();for(const i of['diag','pla','bib','fichas','med','caja'])$(i).hidden=i!==v;document.querySelectorAll('nav button').forEach(b=>b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));say('')}
 function sel(){const g={};for(const k in E)(g[E[k][1]]??=[]).push(k);
  $('eq').innerHTML=Object.entries(g).map(([n,a])=>`<optgroup label="${n}">${a.map(k=>`<option value="${k}">${E[k][0]} (${Object.keys(E[k][2]).length} fallas)</option>`).join('')}</optgroup>`).join('');$('eq').value=S.eq;
  $('sy').innerHTML=Object.keys(E[S.eq][2]).map(s=>`<option>${s}</option>`).join('');$('sy').value=S.sy;cards()}
@@ -407,13 +449,13 @@ async function connect(){let s=null;const slow=setTimeout(()=>{$('st').textConte
  }catch(e){clearTimeout(slow);$('st').textContent='No se pudieron abrir las fichas. Recargá la página.';$('sav').disabled=$('bki').disabled=true;return}}
  s??=local();
  try{L=await s.all();store=s;$('st').textContent=s.name}catch(e){$('st').textContent='No se pudieron leer las fichas. Recargá la página.'}
- clearTimeout(slow);$('sav').disabled=$('bki').disabled=!store;list();casos();net=true;cajaStart();syncAll()}
+ clearTimeout(slow);$('sav').disabled=$('bki').disabled=!store;list();casos();net=true;cajaStart();plaStart();syncAll()}
 async function copy(t,ok){try{await navigator.clipboard.writeText(t);say(ok);return true}catch{say('El navegador no dejó copiar.');return false}}
 document.querySelector('nav').onclick=e=>{const v=e.target.closest('button')?.dataset.v;if(v)view(v)};
 $('eq').onchange=e=>{S.eq=e.target.value;S.sy=Object.keys(E[S.eq][2])[0];S.r={};sel();diag();answer();casos()};
-$('sy').onchange=e=>{S.sy=e.target.value;S.r={};diag();answer()};
+$('sy').onchange=e=>{S.sy=e.target.value;S.r={};diag();answer();casos()};
 $('tests').onclick=e=>{const b=e.target.closest('button');if(!b)return;const{i,r}=b.dataset;if(S.r[i]===r)delete S.r[i];else S.r[i]=r;marks();S.ap=null;answer()};
-$('fm').onclick=e=>{const b=e.target.closest('.fb');if(!b)return;const i=b.querySelector('img');$('fg').src=i.src;$('fg').alt=i.alt;$('fz').showModal()};$('fc').onclick=()=>$('fz').close();
+$('fm').onclick=e=>{const b=e.target.closest('.fb');if(b){const i=b.querySelector('img');ampliar(i.src,i.alt)}};$('fc').onclick=()=>$('fz').close();
 $('clr').onclick=()=>{S.r={};marks();S.ap=null;answer()};
 $('toF').onclick=()=>{const d=diagText();view('fichas');
  if(S.open){const f=read();form({...f,eq:f.eq||E[S.eq][0],dia:[f.dia,`${E[S.eq][0]}, ${S.sy}\n${d}`].filter(Boolean).join('\n\n')},S.id);say('Agregado a la ficha que tenías abierta.')}
@@ -544,7 +586,7 @@ sw:[['Batería, desconectada','3,5 a 4,2 V',''],['Entrada USB-C sin negociar','5
 joy:[['Batería de litio','3,5 a 4,2 V',''],['Puerto con cable','5 V',''],['Mando Xbox, dos pilas AA','2,4 a 3,3 V','']],
 pc:[['Violeta (espera)','4,75 a 5,25 V',''],['Amarillo','11,4 a 12,6 V',''],['Rojo','4,75 a 5,25 V',''],['Naranja','3,14 a 3,47 V',''],['Pila CR2032','2,8 a 3,3 V','']],nb:[['Cargador','Lo de la etiqueta, 5 % más o menos',''],['USB-C sin negociar','5 V',''],['Pila CR2032','2,8 a 3,3 V','']]};
 const tens=()=>{const k=S.te||S.eq;$('te').value=k;$('tv').innerHTML=VT[k].map(([a,b,f])=>`<div class="mr"><span>${a}</span><b>${b}</b>${f?`<span><button class="fv" data-f="${f}">Ver en la placa</button></span>`:''}</div>`).join('')+'<p class="mut" style="margin-top:8px">Valores habituales. Si la etiqueta o el esquemático dicen otra cosa, valen esos. Fotos: <a style="color:var(--ok)" href="https://repair.wiki">Repair Wiki</a>, CC BY-SA 3.0.</p>'};
-const ampliar=(src,alt)=>{$('fg').src=src;$('fg').alt=alt;$('fz').showModal()};
+const ampliar=(src,alt)=>{const k=src.split('/').pop().replace('.jpg',''),f=lista().find(x=>x.id===k);abrir(f||{id:k,d:alt,src})};
 $('te').innerHTML=Object.keys(E).map(k=>`<option value="${k}">${E[k][0]}</option>`).join('');
 $('te').onchange=e=>{S.te=e.target.value;tens()};$('tv').onclick=e=>{const b=e.target.closest('.fv');if(b)ampliar(`banco-fotos/${b.dataset.f}.jpg`,'Foto de la placa')};
 // Buscador: lleva cada palabra a una forma común
@@ -560,8 +602,62 @@ $('gq').oninput=buscar;
 $('gr').onclick=e=>{const b=e.target.closest('.sr');if(!b)return;if(b.dataset.id){const f=L.find(x=>x.id===b.dataset.id);if(f){view('fichas');form(f,f.id);scrollTo(0,0)}return}
  S.eq=b.dataset.k;S.sy=b.dataset.s;S.r={};$('gq').value='';$('gr').innerHTML='';sel();diag();answer();casos();$('dt').scrollIntoView({block:'start'})};
 // Reparaciones propias ya terminadas del mismo equipo
-function casos(){const n=nz(E[S.eq][0]).split(' (')[0],a=L.filter(f=>f.tra&&['Listo','Entregado'].includes(f.est)&&nz(f.eq||'').includes(n)).sort((x,y)=>(y.ts||0)-(x.ts||0)).slice(0,5);
+// Casos de banco: la falla completa en una sola hoja
+const CB={'ps4|Luz blanca sin imagen':{t:'PS4 Slim y Pro: sin imagen',s:'Luz blanca fija, sin imagen ni sonido, con cualquier tele y cable.',
+ c:['Puerto HDMI: pines doblados, pads arrancados o anclajes sueltos.','Alguno de los 4 filtros entre el puerto y el chip, abierto.','Chip HDMI MN864729 dañado o sin alguna tensión.'],
+ f:['ps4-hdmi-filtros','ps4-hdmi-chip'],
+ m:[['ok','Pares','En diodo, las dos líneas de cada par miden casi igual.'],['mal','Cruzado','En los filtros hay continuidad de lado a lado, nunca entre las dos líneas.'],['como','2,5 y 3,3 V','Encendida: tensiones del chip HDMI.']],
+ p:['Lupa sobre pines, pads y anclajes del puerto.','Modo diodo en el puerto y comparación con una placa sana.','Continuidad en los 4 filtros.','Encendida: tensiones alrededor del chip.','Puerto malo: precalentá desde abajo y cambialo.','Chip malo: precalentá la placa y alineá el punto del chip con la marca.'],
+ n:'La PS4 gorda CUH-10xx y 11xx usa otro chip (MN86471A): verificá el número antes de pedir el repuesto.',pr:'hdmi'}};
+function casoBanco(){const x=CB[S.eq+'|'+S.sy];if(!x){$('cb').innerHTML='';return}
+ const li=a=>a.map(v=>'<li>'+v+'</li>').join(''),pr=PL.filter(y=>norm(y.n).includes(x.pr)&&/ps ?4|playstation ?4/.test(norm(y.n)));
+ $('cb').innerHTML=`<details class="cas" open><summary>Caso de banco: ${x.t}</summary><h4>Síntoma</h4><p>${x.s}</p><h4>Qué lo causa</h4><ol>${li(x.c)}</ol><h4>Placa real</h4>${x.f.map(n=>{const f=FO.find(y=>y[0]===n);return`<figure><button class="fb" data-f="${n}"><img src="banco-fotos/${n}.jpg" alt="${f[4]}"></button><figcaption class="mut">${f[4]} Foto: Repair Wiki, CC BY-SA 3.0.</figcaption></figure>`}).join('')}<h4>Qué vas a medir</h4>${x.m.map(([c,v,d])=>`<div class="vr"><b class="${c}">${v}</b><span>${d}</span></div>`).join('')}<h4>Procedimiento</h4><ol>${li(x.p)}</ol><p class="warn">${x.n}</p><h4>Lo que cobrás</h4><p>${pr.length?pr.map(y=>esc(y.n)+': '+plata(y.m)).join('<br>'):'Cargá "Cambio de HDMI PS4" en Caja, Mis precios, y aparece acá.'}</p></details>`}
+$('cb').onclick=e=>{const b=e.target.closest('.fb');if(b){const i=b.querySelector('img');ampliar(i.src,i.alt)}};
+function casos(){casoBanco();const n=nz(E[S.eq][0]).split(' (')[0],a=L.filter(f=>f.tra&&['Listo','Entregado'].includes(f.est)&&nz(f.eq||'').includes(n)).sort((x,y)=>(y.ts||0)-(x.ts||0)).slice(0,5);
  $('pc').hidden=!a.length;$('pc').innerHTML='<h3>Ya lo arreglaste antes</h3>'+a.map(f=>`<p><b>${esc(f.fal||'Sin falla anotada')}</b><br>${esc(f.tra)}</p>`).join('')}
+// Placas: galería de fotos reales, visor con zoom y puntos propios, y fotos del taller
+let MF=[],MK=[],mfs=null,mks=null,filtro='',V=null,marcando=false,pend=null,pid=null,z={s:1,x:0,y:0,m:1};
+const NE=k=>E[k]?E[k][0]:{nes:'NES',ds:'Nintendo DS',psp:'PSP'}[k]||'Otras';
+const lista=()=>[...MF.map(f=>({id:f.id,eq:f.eq,d:f.t,src:f.img,mia:1})),...FO.map(f=>({id:f[0],eq:f[1],d:f[4],src:`banco-fotos/${f[0]}.jpg`,cr:FC[f[0]]?.[0]||'Foto: Repair Wiki, CC BY-SA 3.0.',url:FC[f[0]]?.[1]}))];
+function galeria(){const a=lista(),eqs=[...new Set(a.map(f=>f.eq))];if(filtro&&!eqs.includes(filtro))filtro='';
+ $('pf2').innerHTML=['',...eqs].map(k=>`<button type="button" data-k="${k}" aria-pressed="${k===filtro}">${k?esc(NE(k)):'Todas ('+a.length+')'}</button>`).join('');
+ $('pg2').innerHTML=a.filter(f=>!filtro||f.eq===filtro).map(f=>`<button type="button" data-f="${f.id}"><img loading="lazy" src="${f.src}" alt=""><span>${f.mia?'Mía: ':''}${esc(f.d)}</span></button>`).join('')}
+const marcas=()=>MK.find(m=>m.id===V.id)?.p||[];
+function puntos(){const p=marcas();$('qzp').innerHTML=p.map((m,i)=>`<i class="${m.e||''}${i===pid?' sel':''}" style="left:${m.x*100}%;top:${m.y*100}%;transform:scale(${1/z.s})">${i+1}</i>`).join('');
+ $('qzl').innerHTML=p.map((m,i)=>`<li><button type="button" data-i="${i}">${i+1}. ${esc(m.t||'Sin nota')}${m.e?' ('+(m.e==='ok'?'bien':'mal')+')':''}</button><button type="button" data-b="${i}">Borrar</button></li>`).join('')}
+function mueve(){const c=$('qzs'),i=$('qzi'),w=i.naturalWidth*z.s,h=i.naturalHeight*z.s;z.x=w<=c.clientWidth?(c.clientWidth-w)/2:Math.min(0,Math.max(c.clientWidth-w,z.x));z.y=h<=c.clientHeight?(c.clientHeight-h)/2:Math.min(0,Math.max(c.clientHeight-h,z.y));
+ $('qzw').style.transform=`translate(${z.x}px,${z.y}px) scale(${z.s})`;for(const e of $('qzp').children)e.style.transform=`scale(${1/z.s})`}
+function entera(){const c=$('qzs'),i=$('qzi');if(!i.naturalWidth)return;z.m=Math.min(c.clientWidth/i.naturalWidth,c.clientHeight/i.naturalHeight);z.s=z.m;z.x=z.y=0;mueve()}
+function zoomEn(f,cx,cy){const s=Math.min(Math.max(z.s*f,z.m),Math.max(4,z.m*8));z.x=cx-(cx-z.x)*s/z.s;z.y=cy-(cy-z.y)*s/z.s;z.s=s;mueve()}
+function modo(m){marcando=m;$('qzm').setAttribute('aria-pressed',m);$('qzm').textContent=m?'Tocá la foto':'Marcar punto'}
+function abrir(f){V=f;pid=pend=null;modo(false);$('qzf').hidden=true;$('qzd').innerHTML=esc(f.d+(f.cr?' '+f.cr:''))+(f.url?` <a href="${esc(f.url)}" target="_blank" rel="noopener">Ver original</a>`:'');$('qzx').hidden=!f.mia;delete $('qzx').dataset.ok;$('qzx').textContent='Borrar esta foto';
+ $('qzz').showModal();$('qzi').onload=()=>{entera();puntos()};$('qzi').src=f.src;if($('qzi').complete)entera();puntos()}
+$('pf2').onclick=e=>{const b=e.target.closest('button');if(b){filtro=b.dataset.k;galeria()}};
+$('pg2').onclick=e=>{const b=e.target.closest('button');if(b)abrir(lista().find(f=>f.id===b.dataset.f))};
+$('qzc').onclick=()=>$('qzz').close();$('qz1').onclick=entera;$('qzm').onclick=()=>modo(!marcando);
+const toques=new Map();let ini=null,movio=0;
+const pos=e=>{const r=$('qzs').getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
+$('qzs').onpointerdown=e=>{e.preventDefault();$('qzs').setPointerCapture(e.pointerId);toques.set(e.pointerId,pos(e));if(toques.size===1){ini=pos(e);movio=0}else movio=99};
+$('qzs').onpointermove=e=>{const a=toques.get(e.pointerId);if(!a)return;const p=pos(e);
+ if(toques.size===1){z.x+=p.x-a.x;z.y+=p.y-a.y;movio=Math.max(movio,Math.hypot(p.x-ini.x,p.y-ini.y));toques.set(e.pointerId,p);mueve();return}
+ const o=[...toques].find(([k])=>k!==e.pointerId)[1],d0=Math.hypot(a.x-o.x,a.y-o.y),d1=Math.hypot(p.x-o.x,p.y-o.y);toques.set(e.pointerId,p);if(d0)zoomEn(d1/d0,(p.x+o.x)/2,(p.y+o.y)/2)};
+$('qzs').onpointerup=$('qzs').onpointercancel=e=>{if(!toques.delete(e.pointerId)||toques.size||movio>8||e.type!=='pointerup'||!marcando)return;
+ const p=pos(e),x=(p.x-z.x)/z.s/$('qzi').naturalWidth,y=(p.y-z.y)/z.s/$('qzi').naturalHeight;if(x<0||y<0||x>1||y>1)return;
+ pend={x,y};pid=null;$('qzf').hidden=false;$('qzt').value='';modo(false);$('qzt').focus()};
+$('qzs').onwheel=e=>{e.preventDefault();const p=pos(e);zoomEn(e.deltaY<0?1.2:1/1.2,p.x,p.y)};
+async function guardaMarcas(p){const d={id:V.id,p};try{await mks.put(d);MK=[...MK.filter(m=>m.id!==d.id),d];puntos();return true}catch{$('qzd').textContent='No se pudo guardar el punto. Probá de nuevo.';return false}}
+async function nuevoPunto(e){if(!pend||!mks)return;if(await guardaMarcas([...marcas(),{...pend,t:$('qzt').value.trim(),e}])){pend=null;$('qzf').hidden=true}}
+$('qzf').onsubmit=e=>{e.preventDefault();nuevoPunto('')};$('qzf').onclick=e=>{const b=e.target.closest('[data-e]');if(b)nuevoPunto(b.dataset.e)};
+$('qzl').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.b!=null){pid=null;guardaMarcas(marcas().filter((_,i)=>i!==+b.dataset.b));return}
+ pid=+b.dataset.i;const m=marcas()[pid],c=$('qzs'),i=$('qzi');z.s=Math.max(z.s,z.m*2.5);z.x=c.clientWidth/2-m.x*i.naturalWidth*z.s;z.y=c.clientHeight/2-m.y*i.naturalHeight*z.s;puntos();mueve()};
+$('qzx').onclick=async()=>{const b=$('qzx');if(!b.dataset.ok){b.dataset.ok=1;b.textContent='¿Seguro? Tocá otra vez';return}
+ try{await mfs.del(V.id);MF=MF.filter(f=>f.id!==V.id);await mks.del(V.id).catch(()=>{});$('qzz').close();galeria()}catch{b.textContent='No se pudo borrar'}};
+// Achica la foto hasta que entre en un documento de la base
+async function achica(file){const u=URL.createObjectURL(file),i=new Image();i.src=u;try{await i.decode()}finally{URL.revokeObjectURL(u)}
+ for(let lado=1600;lado>400;lado*=.8){const k=Math.min(1,lado/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);const d=c.toDataURL('image/jpeg',.75);if(d.length<200000)return d}throw 0}
+$('mf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||!mfs)return;say('Guardando la foto…');
+ try{const x={id:nid('f'),eq:S.eq,t:NE(S.eq)+', foto del '+hoy().split('-').reverse().join('/'),img:await achica(f)};await mfs.put(x);MF=[x,...MF];filtro='';galeria();say('Foto guardada.')}catch{say('No se pudo guardar esa foto.')}};
+async function plaStart(){galeria();try{const a=alm('placas','banco-placas-v1'),b=alm('marcas','banco-marcas-v1');[MF,MK]=await Promise.all([a.all(),b.all()]);mfs=a;mks=b;galeria()}catch{say('No se pudieron abrir tus fotos.')}}
 // Caja y precios
 let CJ=[],PL=[],cs=null,ps=null;const plata=n=>'$ '+(+n||0).toLocaleString('es-AR',{maximumFractionDigits:2});
 const monto=t=>{t=String(t||'').replace(/[^\d.,-]/g,'');t=t.includes(',')?t.replace(/\./g,'').replace(',','.'):t.replace(/\.(?=\d{3}(\D|$))/g,'');return parseFloat(t)};
@@ -571,7 +667,7 @@ async function cajaStart(){try{const a=alm('caja','banco-caja-v1'),b=alm('precio
 function pinta(){for(const i of['c-s','p-s','p-w','cob'])$(i).disabled=!cs;const m=$('cm').value||hoy().slice(0,7),a=CJ.filter(x=>String(x.f).startsWith(m)).sort((x,y)=>String(y.f).localeCompare(String(x.f))||String(y.id).localeCompare(String(x.id))),t=k=>a.filter(x=>x.t===k).reduce((n,x)=>n+(+x.m||0),0),e=t('e'),g=t('s');
  $('ct').innerHTML=[['Entradas',e],['Gastos',g],['Queda',e-g]].map(x=>`<div>${x[0]}<b>${plata(x[1])}</b></div>`).join('');
  $('cl').innerHTML=a.map(x=>`<div class="mv"><span>${esc(x.c)}<span class="mut" style="display:block">${esc(String(x.f).split('-').reverse().join('/'))} · ${esc(x.p)}</span></span><b class="${x.t==='s'?'s':''}">${x.t==='s'?'- ':''}${plata(x.m)}</b><button data-b="${esc(x.id)}">Borrar</button></div>`).join('')||`<p class="mut">${cs?'Sin movimientos este mes.':'Cargando…'}</p>`;
- const o=[...PL].sort((x,y)=>String(x.n).localeCompare(String(y.n),'es'));
+ casoBanco();const o=[...PL].sort((x,y)=>String(x.n).localeCompare(String(y.n),'es'));
  $('pl').innerHTML=o.map(x=>`<div class="mv"><span>${esc(x.n)}</span><b>${plata(x.m)}</b><button data-b="${esc(x.id)}">Borrar</button></div>`).join('')||'<p class="mut">Todavía no cargaste precios.</p>';
  $('f-lp').innerHTML='<option value="">'+(o.length?'Elegir…':'Cargá tus precios en Caja')+'</option>'+o.map(x=>`<option value="${esc(x.id)}">${esc(x.n)}, ${plata(x.m)}</option>`).join('')}
 $('cm').value=hoy().slice(0,7);$('c-f').value=hoy();$('cm').onchange=pinta;

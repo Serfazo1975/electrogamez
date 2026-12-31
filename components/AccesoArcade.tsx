@@ -42,6 +42,56 @@ function Bug({ x }: { x: number }) {
   )
 }
 
+/** Animaciones de los dibujos. Quien use <Joystick /> o <Escena /> tiene que incluir este CSS una vez. */
+export function EstiloArcade() {
+  // dangerouslySetInnerHTML: mismo criterio que el resto del menú, evita errores de hidratación
+  return <style dangerouslySetInnerHTML={{ __html: ESTILO }} />
+}
+
+/** Joystick tipo arcade */
+export function Joystick() {
+  return (
+    <svg className="arc-joy flex-shrink-0 transition-[filter]" width="34" height="28" viewBox="0 0 34 28" aria-hidden="true">
+      <rect x="1.5" y="16" width="31" height="10" rx="3" fill="#0f172a" stroke="#38bdf8" strokeWidth="1.2" />
+      <g className="arc-palanca">
+        <line x1="11" y1="18" x2="11" y2="8" stroke="#94a3b8" strokeWidth="2.6" strokeLinecap="round" />
+        <circle cx="11" cy="6" r="5" fill="#ef4444" />
+        <circle cx="9.3" cy="4.3" r="1.5" fill="#fecaca" opacity="0.85" />
+      </g>
+      <circle cx="22" cy="21" r="2.7" fill="#facc15" />
+      <circle cx="28" cy="21" r="2.7" fill="#22d3ee" />
+    </svg>
+  )
+}
+
+/** El chip persigue a los bugs asustados */
+export function Escena() {
+  return (
+    <svg className="arc-escena" width="110" height="22" viewBox="0 0 110 22" aria-hidden="true">
+      {/* senda de tornillos */}
+      {[8, 22, 36, 50, 64, 78, 92, 104].map(x => (
+        <circle key={x} cx={x} cy="11" r="1" fill="#475569" />
+      ))}
+      <g className="arc-correr">
+        {/* chip comecocos (abre y cierra la boca) */}
+        <g transform="translate(0 1)">
+          <path fill="#00D9FF" d="M10 10 L17.37 4.84 A9 9 0 1 0 17.37 15.16 Z">
+            <animate
+              attributeName="d"
+              dur="0.36s"
+              repeatCount="indefinite"
+              values="M10 10 L17.37 4.84 A9 9 0 1 0 17.37 15.16 Z;M10 10 L18.99 9.53 A9 9 0 1 0 18.99 10.47 Z;M10 10 L17.37 4.84 A9 9 0 1 0 17.37 15.16 Z"
+            />
+          </path>
+          <circle cx="11" cy="5.2" r="1.3" fill="#0066FF" />
+        </g>
+        <Bug x={30} />
+        <Bug x={52} />
+      </g>
+    </svg>
+  )
+}
+
 export default function AccesoArcade({
   movil = false,
   className = '',
@@ -59,20 +109,10 @@ export default function AccesoArcade({
       aria-label="Jugar ELECTRO-MAN, juego arcade"
       className={`arc-boton items-center gap-2 rounded-lg px-1.5 py-1 hover:bg-gray-800/50 transition-colors ${className}`}
     >
-      {/* dangerouslySetInnerHTML: mismo criterio que el resto del menú, evita errores de hidratación */}
-      <style dangerouslySetInnerHTML={{ __html: ESTILO }} />
+      <EstiloArcade />
 
       {/* Joystick tipo arcade */}
-      <svg className="arc-joy flex-shrink-0 transition-[filter]" width="34" height="28" viewBox="0 0 34 28" aria-hidden="true">
-        <rect x="1.5" y="16" width="31" height="10" rx="3" fill="#0f172a" stroke="#38bdf8" strokeWidth="1.2" />
-        <g className="arc-palanca">
-          <line x1="11" y1="18" x2="11" y2="8" stroke="#94a3b8" strokeWidth="2.6" strokeLinecap="round" />
-          <circle cx="11" cy="6" r="5" fill="#ef4444" />
-          <circle cx="9.3" cy="4.3" r="1.5" fill="#fecaca" opacity="0.85" />
-        </g>
-        <circle cx="22" cy="21" r="2.7" fill="#facc15" />
-        <circle cx="28" cy="21" r="2.7" fill="#22d3ee" />
-      </svg>
+      <Joystick />
 
       {/* Escena: el chip persigue a los bugs (solo en pantallas anchas) */}
       {!movil && (
@@ -80,28 +120,7 @@ export default function AccesoArcade({
           <span style={{ color: '#475569', fontSize: 9, letterSpacing: 1, textTransform: 'uppercase' }}>
             Jugá ELECTRO-MAN
           </span>
-          <svg className="arc-escena" width="110" height="22" viewBox="0 0 110 22" aria-hidden="true">
-            {/* senda de tornillos */}
-            {[8, 22, 36, 50, 64, 78, 92, 104].map(x => (
-              <circle key={x} cx={x} cy="11" r="1" fill="#475569" />
-            ))}
-            <g className="arc-correr">
-              {/* chip comecocos (abre y cierra la boca) */}
-              <g transform="translate(0 1)">
-                <path fill="#00D9FF" d="M10 10 L17.37 4.84 A9 9 0 1 0 17.37 15.16 Z">
-                  <animate
-                    attributeName="d"
-                    dur="0.36s"
-                    repeatCount="indefinite"
-                    values="M10 10 L17.37 4.84 A9 9 0 1 0 17.37 15.16 Z;M10 10 L18.99 9.53 A9 9 0 1 0 18.99 10.47 Z;M10 10 L17.37 4.84 A9 9 0 1 0 17.37 15.16 Z"
-                  />
-                </path>
-                <circle cx="11" cy="5.2" r="1.3" fill="#0066FF" />
-              </g>
-              <Bug x={30} />
-              <Bug x={52} />
-            </g>
-          </svg>
+          <Escena />
         </span>
       )}
     </button>

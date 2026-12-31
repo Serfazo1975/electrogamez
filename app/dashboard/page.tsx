@@ -631,7 +631,7 @@ export default function DashboardPage() {
           </a>
           <a href="/banco.html"
             className="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm text-emerald-400 hover:text-white hover:bg-emerald-600 transition-colors">
-            <span className="text-lg">🔧</span> Banco de Pruebas
+            <span className="text-lg">🔧</span> Placa Viva
           </a>
           <a href="/boardview.html"
             className="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm text-sky-400 hover:text-white hover:bg-sky-600 transition-colors">
