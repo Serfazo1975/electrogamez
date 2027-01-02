@@ -20,7 +20,7 @@ const WA_NUM = '5491156975880'
 const PRECIOS_RESPALDO: Record<string, string> = {
   diag: '20.000',
   limpieza: '55.000',
-  hdmi5: '195.000',
+  hdmi5: '250.000',
   pantalla: '175.000',
   windows: '65.000',
 }
