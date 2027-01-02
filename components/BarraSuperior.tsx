@@ -19,7 +19,7 @@ export default function BarraSuperior() {
             <span style={{ color: '#38bdf8' }}>Coordiná tu turno</span>
           </span>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', alignItems: 'center', columnGap: 24, rowGap: 8, flexWrap: 'wrap' }}>
           <a href="tel:+542966383251" style={{ color: '#e2e8f0', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: 4, fontSize: 12 }}>
             📞 <span style={{ fontWeight: 600 }}>2966-383251</span>
           </a>
