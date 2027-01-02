@@ -8,11 +8,11 @@ export const metadata: Metadata = {
   metadataBase: new URL('https://electrogamez.ar'),
   alternates: { canonical: '/' },
   title: 'ElectroGamez - Servicio Técnico en Río Gallegos | Reparación PlayStation y PC',
-  description: 'Reparación de PlayStation, PC y notebooks a nivel componente en Río Gallegos, Santa Cruz. Microsoldadura, Diagnóstico en 24h y garantía escrita. Técnico autorizado Lenovo.',
+  description: 'Reparación de PlayStation, PC y notebooks a nivel componente en Río Gallegos, Santa Cruz. Microsoldadura, Diagnóstico en 24h y garantía escrita de 30 días. Técnico autorizado Lenovo.',
   keywords: 'Servicio técnico Río Gallegos, Reparación PlayStation Río Gallegos, Reparación PC Santa Cruz, microsoldadura, Reparación notebooks, ElectroGamez',
   openGraph: {
     title: 'ElectroGamez - Servicio Técnico en Río Gallegos',
-    description: 'Reparación de PlayStation, PC y notebooks a nivel componente. Diagnóstico en 24h y garantía escrita.',
+    description: 'Reparación de PlayStation, PC y notebooks a nivel componente. Diagnóstico en 24h y garantía escrita de 30 días.',
     url: 'https://electrogamez.ar',
     siteName: 'ElectroGamez',
     locale: 'es_AR',
@@ -24,7 +24,7 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'ElectroGamez - Servicio Técnico en Río Gallegos',
-    description: 'Reparación de PlayStation, PC y notebooks a nivel componente. Diagnóstico en 24h y garantía escrita.',
+    description: 'Reparación de PlayStation, PC y notebooks a nivel componente. Diagnóstico en 24h y garantía escrita de 30 días.',
     images: ['/hero-sergio.jpg'],
   },
   robots: { index: true, follow: true, googleBot: { index: true, follow: true, 'max-image-preview': 'large' } },

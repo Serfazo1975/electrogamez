@@ -1,7 +1,12 @@
 import type { Metadata } from 'next'
-import PaginaServicio, { servicioJsonLd, type ServicioData } from '@/components/PaginaServicio'
+import PaginaServicio, { conPreciosPanel, servicioJsonLd, type ServicioData } from '@/components/PaginaServicio'
+import { preciosPanel } from '@/lib/precios-panel'
 
 // Ruta: app/mantenimiento-pc-rio-gallegos/page.tsx — PÁGINA NUEVA
+
+// Diagnóstico, limpieza y Windows salen de /admin/precios (los de abajo con "panel").
+// Se refrescan cada 5 minutos, y al instante al editarlos.
+export const revalidate = 300
 
 const d: ServicioData = {
   "slug": "mantenimiento-pc-rio-gallegos",
@@ -37,11 +42,13 @@ const d: ServicioData = {
   "precios": [
     {
       "servicio": "Limpieza + pasta térmica (PC, notebook o PlayStation)",
-      "precio": "$55.000"
+      "precio": "$65.000",
+      "panel": "limpieza"
     },
     {
       "servicio": "Diagnóstico completo y presupuesto escrito",
-      "precio": "$20.000*"
+      "precio": "$25.000*",
+      "panel": "diagnostico"
     },
     {
       "servicio": "Mantenimiento para empresas",
@@ -67,7 +74,11 @@ const d: ServicioData = {
     },
     {
       "q": "¿Tiene garantía?",
-      "a": "Sí, el trabajo incluye garantía por escrito."
+      "a": "Sí, el trabajo incluye garantía por escrito de 30 días."
+    },
+    {
+      "q": "¿Hacen factura?",
+      "a": "Sí, emitimos Factura C por las reparaciones y los productos."
     }
   ],
   "waTexto": "Hola ElectroGamez! Quiero hacer una limpieza y mantenimiento.",
@@ -76,11 +87,11 @@ const d: ServicioData = {
 
 export const metadata: Metadata = {
   title: "Limpieza y mantenimiento de PC, notebook y PlayStation en Río Gallegos | ElectroGamez",
-  description: "Limpieza profunda, cambio de pasta térmica y revisión general de PC, notebooks y PlayStation en Río Gallegos. Evitá recalentamiento y fallas. Garantía escrita.",
+  description: "Limpieza profunda, cambio de pasta térmica y revisión general de PC, notebooks y PlayStation en Río Gallegos. Evitá recalentamiento y fallas. Garantía escrita de 30 días.",
   alternates: { canonical: 'https://electrogamez.ar/mantenimiento-pc-rio-gallegos' },
   openGraph: {
     title: "Limpieza y mantenimiento de PC, notebook y PlayStation en Río Gallegos | ElectroGamez",
-    description: "Limpieza profunda, cambio de pasta térmica y revisión general de PC, notebooks y PlayStation en Río Gallegos. Evitá recalentamiento y fallas. Garantía escrita.",
+    description: "Limpieza profunda, cambio de pasta térmica y revisión general de PC, notebooks y PlayStation en Río Gallegos. Evitá recalentamiento y fallas. Garantía escrita de 30 días.",
     url: 'https://electrogamez.ar/mantenimiento-pc-rio-gallegos',
     siteName: 'ElectroGamez',
     locale: 'es_AR',
@@ -89,6 +100,7 @@ export const metadata: Metadata = {
   },
 }
 
-export default function MantenimientoPage() {
-  return <PaginaServicio d={d} jsonLd={servicioJsonLd(d, "Mantenimiento preventivo de PC, notebooks y consolas")} />
+export default async function MantenimientoPage() {
+  const datos = conPreciosPanel(d, await preciosPanel())
+  return <PaginaServicio d={datos} jsonLd={servicioJsonLd(d, "Mantenimiento preventivo de PC, notebooks y consolas")} />
 }

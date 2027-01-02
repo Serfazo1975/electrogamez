@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { precioHdmiPs5 } from '@/lib/precios-panel'
+import { preciosPanel, type PreciosPanel } from '@/lib/precios-panel'
 
 // Ruta: app/reparacion-playstation-rio-gallegos/page.tsx
 // Página NUEVA. No modifica nada existente del sitio.
@@ -8,17 +8,17 @@ import { precioHdmiPs5 } from '@/lib/precios-panel'
 const WA = 'https://wa.me/5491156975880?text=Hola%20ElectroGamez!%20Tengo%20una%20PlayStation%20para%20reparar.'
 const PAGE_URL = 'https://electrogamez.ar/reparacion-playstation-rio-gallegos'
 
-// El precio del HDMI de PS5 sale de /admin/precios. Se refresca cada 5 minutos, y al instante al editarlo.
+// Diagnóstico, limpieza y HDMI de PS5 salen de /admin/precios. Se refrescan cada 5 minutos, y al instante al editarlos.
 export const revalidate = 300
 
 export const metadata: Metadata = {
   title: 'Reparación PS5 y PS4 en Río Gallegos | HDMI, luz azul, no enciende | ElectroGamez',
   description:
-    'Reparación de PlayStation 5 y PlayStation 4 en Río Gallegos: cambio de HDMI, luz azul, no enciende, lectora y limpieza. Microsoldadura, diagnóstico en 24h y garantía escrita.',
+    'Reparación de PlayStation 5 y PlayStation 4 en Río Gallegos: cambio de HDMI, luz azul, no enciende, lectora y limpieza. Microsoldadura, diagnóstico en 24h y garantía escrita de 30 días.',
   alternates: { canonical: PAGE_URL },
   openGraph: {
     title: 'Reparación PS5 y PS4 en Río Gallegos | ElectroGamez',
-    description: 'HDMI, luz azul, no enciende. Microsoldadura, diagnóstico en 24h y garantía escrita.',
+    description: 'HDMI, luz azul, no enciende. Microsoldadura, diagnóstico en 24h y garantía escrita de 30 días.',
     url: PAGE_URL,
     siteName: 'ElectroGamez',
     locale: 'es_AR',
@@ -43,10 +43,10 @@ const ps4: Falla[] = [
   { nombre: 'Fuente y lectora', sintoma: 'No enciende con un pitido, o no lee los discos.', tipo: 'Reparación' },
 ]
 
-const preciosBase = [
-  { servicio: 'Diagnóstico y presupuesto escrito', consola: 'PS4 · PS5', precio: '$20.000*' },
-  { servicio: 'Limpieza profunda + pasta térmica', consola: 'PS4 · PS5', precio: '$55.000' },
-  { servicio: 'Cambio de puerto HDMI', consola: 'PS5', precio: '$250.000' },
+const preciosBase: { servicio: string; consola: string; precio: string; panel?: keyof PreciosPanel }[] = [
+  { servicio: 'Diagnóstico y presupuesto escrito', consola: 'PS4 · PS5', precio: '$25.000*', panel: 'diagnostico' },
+  { servicio: 'Limpieza profunda + pasta térmica', consola: 'PS4 · PS5', precio: '$65.000', panel: 'limpieza' },
+  { servicio: 'Cambio de puerto HDMI', consola: 'PS5', precio: '$250.000', panel: 'hdmiPs5' },
   { servicio: 'Cambio de puerto HDMI', consola: 'PS4', precio: 'Consultar' },
   { servicio: 'Luz azul / no enciende', consola: 'PS4 · PS5', precio: 'Según diagnóstico' },
 ]
@@ -55,7 +55,7 @@ const pasos = [
   { t: 'Consulta', d: 'Escribinos por WhatsApp con el modelo y la falla. Coordinamos retiro o entrega en taller.' },
   { t: 'Diagnóstico 24 h', d: 'Revisamos la placa y te pasamos el presupuesto escrito antes de tocar nada.' },
   { t: 'Reparación', d: 'Con tu aprobación reparamos. Seguís el estado online con tu código.' },
-  { t: 'Entrega con garantía', d: 'Probamos la consola jugando y te la entregamos con garantía escrita.' },
+  { t: 'Entrega con garantía', d: 'Probamos la consola jugando y te la entregamos con garantía escrita de 30 días.' },
 ]
 
 const resenas = [
@@ -68,7 +68,8 @@ const faqs = [
   { q: '¿Cuánto tarda la reparación de una PS5?', a: 'El diagnóstico está en 24 horas. Un cambio de HDMI suele quedar en 2 a 4 días hábiles, según la disponibilidad del repuesto.' },
   { q: '¿Se pierden mis partidas o juegos?', a: 'No. En reparaciones de HDMI, encendido o limpieza no tocamos el disco. Si hay que cambiar el almacenamiento te avisamos antes.' },
   { q: '¿Reparan joysticks DualSense y DualShock?', a: 'Sí. Consultanos por WhatsApp con el modelo y la falla (drift, botones, batería o puerto de carga).' },
-  { q: '¿Tiene garantía?', a: 'Todas las reparaciones incluyen garantía por escrito sobre el trabajo realizado y el repuesto colocado.' },
+  { q: '¿Tiene garantía?', a: 'Todas las reparaciones incluyen garantía por escrito de 30 días sobre el trabajo realizado y el repuesto colocado.' },
+  { q: '¿Hacen factura?', a: 'Sí, emitimos Factura C por las reparaciones y los productos.' },
   { q: '¿Retiran la consola a domicilio?', a: 'Sí, en Río Gallegos coordinamos retiro y entrega. Escribinos y acordamos día y horario.' },
 ]
 
@@ -132,9 +133,9 @@ function Consola({ titulo, modelos, fallas }: { titulo: string; modelos: string;
 }
 
 export default async function ReparacionPlayStationPage() {
-  const hdmiPs5 = await precioHdmiPs5()
+  const panel = await preciosPanel()
   const precios = preciosBase.map((p) =>
-    p.servicio === 'Cambio de puerto HDMI' && p.consola === 'PS5' ? { ...p, precio: hdmiPs5 } : p
+    p.panel ? { ...p, precio: panel[p.panel] + (p.panel === 'diagnostico' ? '*' : '') } : p
   )
   return (
     <main className="min-h-screen bg-[#0b0d14] text-gray-100">
@@ -154,7 +155,7 @@ export default async function ReparacionPlayStationPage() {
             </h1>
             <p className="max-w-xl text-lg text-gray-400">
               HDMI, luz azul, consola que no enciende, lectora o ruido de ventilador. Reparamos a nivel componente con
-              microsoldadura bajo microscopio. Diagnóstico en 24 horas y garantía escrita.
+              microsoldadura bajo microscopio. Diagnóstico en 24 horas y garantía escrita de 30 días.
             </p>
             <div className="flex flex-wrap gap-3">
               <a href={WA} target="_blank" rel="noopener noreferrer" className="rounded-xl bg-green-500 px-5 py-3 font-semibold text-black hover:bg-green-400">
@@ -167,7 +168,8 @@ export default async function ReparacionPlayStationPage() {
             <div className="flex flex-wrap gap-2 text-sm text-gray-400">
               <span className="rounded-full border border-white/10 px-3 py-1"><b className="text-white">5.0 ★</b> en Google</span>
               <span className="rounded-full border border-white/10 px-3 py-1"><b className="text-white">15+</b> años en Río Gallegos</span>
-              <span className="rounded-full border border-white/10 px-3 py-1">Garantía <b className="text-white">escrita</b></span>
+              <span className="rounded-full border border-white/10 px-3 py-1">Garantía escrita de <b className="text-white">30 días</b></span>
+              <span className="rounded-full border border-white/10 px-3 py-1">Emitimos <b className="text-white">Factura C</b></span>
             </div>
           </div>
           {/* eslint-disable-next-line @next/next/no-img-element */}

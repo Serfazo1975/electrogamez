@@ -1,14 +1,19 @@
 import type { Metadata } from 'next'
-import PaginaServicio, { servicioJsonLd, type ServicioData } from '@/components/PaginaServicio'
+import PaginaServicio, { conPreciosPanel, servicioJsonLd, type ServicioData } from '@/components/PaginaServicio'
+import { preciosPanel } from '@/lib/precios-panel'
 
 // Ruta: app/reparacion-notebook-rio-gallegos/page.tsx — PÁGINA NUEVA
+
+// Diagnóstico, limpieza y Windows salen de /admin/precios (los de abajo con "panel").
+// Se refrescan cada 5 minutos, y al instante al editarlos.
+export const revalidate = 300
 
 const d: ServicioData = {
   "slug": "reparacion-notebook-rio-gallegos",
   "eyebrow": "Servicio técnico · Técnico autorizado Lenovo",
   "tituloAntes": "Reparación de",
   "tituloDestacado": "notebooks",
-  "lead": "Pantalla rota, bisagras flojas, batería que no carga, teclado o recalentamiento. Reparamos todas las marcas y somos técnico autorizado Lenovo. Diagnóstico en 24 horas y garantía escrita.",
+  "lead": "Pantalla rota, bisagras flojas, batería que no carga, teclado o recalentamiento. Reparamos todas las marcas y somos técnico autorizado Lenovo. Diagnóstico en 24 horas y garantía escrita de 30 días.",
   "img": "/svc-laptop.jpg",
   "imgAlt": "Reparación de notebooks en el taller de ElectroGamez, Río Gallegos",
   "fallasTitulo": "¿Qué le pasa a tu notebook?",
@@ -47,7 +52,8 @@ const d: ServicioData = {
   "precios": [
     {
       "servicio": "Diagnóstico completo y presupuesto escrito",
-      "precio": "$20.000*"
+      "precio": "$25.000*",
+      "panel": "diagnostico"
     },
     {
       "servicio": "Cambio de pantalla (incluye pantalla e instalación)",
@@ -55,11 +61,13 @@ const d: ServicioData = {
     },
     {
       "servicio": "Limpieza + pasta térmica",
-      "precio": "$55.000"
+      "precio": "$65.000",
+      "panel": "limpieza"
     },
     {
-      "servicio": "Instalación de Windows + drivers",
-      "precio": "$65.000"
+      "servicio": "Instalación de Windows, paquete Office y drivers",
+      "precio": "$85.000",
+      "panel": "windows"
     },
     {
       "servicio": "Bisagras, batería y teclado",
@@ -81,7 +89,11 @@ const d: ServicioData = {
     },
     {
       "q": "¿Tiene garantía?",
-      "a": "Todas las reparaciones incluyen garantía por escrito sobre el trabajo realizado y el repuesto colocado."
+      "a": "Todas las reparaciones incluyen garantía por escrito de 30 días sobre el trabajo realizado y el repuesto colocado."
+    },
+    {
+      "q": "¿Hacen factura?",
+      "a": "Sí, emitimos Factura C por las reparaciones y los productos."
     },
     {
       "q": "¿Atienden a domicilio?",
@@ -94,11 +106,11 @@ const d: ServicioData = {
 
 export const metadata: Metadata = {
   title: "Reparación de notebooks en Río Gallegos | Pantalla, bisagras, batería | ElectroGamez",
-  description: "Reparación de notebooks y laptops en Río Gallegos: cambio de pantalla, bisagras, batería, teclado y recalentamiento. Técnico autorizado Lenovo. Diagnóstico en 24h y garantía escrita.",
+  description: "Reparación de notebooks y laptops en Río Gallegos: cambio de pantalla, bisagras, batería, teclado y recalentamiento. Técnico autorizado Lenovo. Diagnóstico en 24h y garantía escrita de 30 días.",
   alternates: { canonical: 'https://electrogamez.ar/reparacion-notebook-rio-gallegos' },
   openGraph: {
     title: "Reparación de notebooks en Río Gallegos | Pantalla, bisagras, batería | ElectroGamez",
-    description: "Reparación de notebooks y laptops en Río Gallegos: cambio de pantalla, bisagras, batería, teclado y recalentamiento. Técnico autorizado Lenovo. Diagnóstico en 24h y garantía escrita.",
+    description: "Reparación de notebooks y laptops en Río Gallegos: cambio de pantalla, bisagras, batería, teclado y recalentamiento. Técnico autorizado Lenovo. Diagnóstico en 24h y garantía escrita de 30 días.",
     url: 'https://electrogamez.ar/reparacion-notebook-rio-gallegos',
     siteName: 'ElectroGamez',
     locale: 'es_AR',
@@ -107,6 +119,7 @@ export const metadata: Metadata = {
   },
 }
 
-export default function ReparacionNotebookPage() {
-  return <PaginaServicio d={d} jsonLd={servicioJsonLd(d, "Reparación de notebooks")} />
+export default async function ReparacionNotebookPage() {
+  const datos = conPreciosPanel(d, await preciosPanel())
+  return <PaginaServicio d={datos} jsonLd={servicioJsonLd(d, "Reparación de notebooks")} />
 }

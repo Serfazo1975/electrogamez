@@ -1,10 +1,12 @@
 import Link from 'next/link'
+import type { PreciosPanel } from '@/lib/precios-panel'
 
 // Plantilla compartida para las páginas de servicio (PC, notebook, mantenimiento).
 // Mismo diseño que /reparacion-playstation-rio-gallegos. ARCHIVO NUEVO.
 
 export type Falla = { nombre: string; sintoma: string; tipo: string }
-export type Precio = { servicio: string; precio: string }
+// panel: si está, el precio se toma de /admin/precios y el escrito acá queda de respaldo
+export type Precio = { servicio: string; precio: string; panel?: keyof PreciosPanel }
 export type Faq = { q: string; a: string }
 
 export type ServicioData = {
@@ -29,7 +31,7 @@ const pasos = [
   { t: 'Consulta', d: 'Escribinos por WhatsApp con el equipo y la falla. Coordinamos retiro o entrega en taller.' },
   { t: 'Diagnóstico 24 h', d: 'Revisamos el equipo y te pasamos el presupuesto escrito antes de tocar nada.' },
   { t: 'Reparación', d: 'Con tu aprobación reparamos. Seguís el estado online con tu código.' },
-  { t: 'Entrega con garantía', d: 'Probamos el equipo y te lo entregamos con garantía escrita.' },
+  { t: 'Entrega con garantía', d: 'Probamos el equipo y te lo entregamos con garantía escrita de 30 días.' },
 ]
 
 const resenas = [
@@ -37,6 +39,16 @@ const resenas = [
   { n: 'Rodrigo Diaz', t: 'Excelente atención, muy responsable y rápido.' },
   { n: 'Madeleine Devetac', t: 'Excelente atención y servicio! Muy recomendable.' },
 ]
+
+// El * del diagnóstico remite a la aclaración de que se descuenta al reparar
+export function conPreciosPanel(d: ServicioData, panel: PreciosPanel): ServicioData {
+  return {
+    ...d,
+    precios: d.precios.map((p) =>
+      p.panel ? { ...p, precio: panel[p.panel] + (p.panel === 'diagnostico' ? '*' : '') } : p
+    ),
+  }
+}
 
 export function servicioJsonLd(d: ServicioData, nombreServicio: string) {
   const url = `https://electrogamez.ar/${d.slug}`
@@ -109,7 +121,8 @@ export default function PaginaServicio({ d, jsonLd }: { d: ServicioData; jsonLd:
             <div className="flex flex-wrap gap-2 text-sm text-gray-400">
               <span className="rounded-full border border-white/10 px-3 py-1"><b className="text-white">5.0 ★</b> en Google</span>
               <span className="rounded-full border border-white/10 px-3 py-1"><b className="text-white">15+</b> años en Río Gallegos</span>
-              <span className="rounded-full border border-white/10 px-3 py-1">Garantía <b className="text-white">escrita</b></span>
+              <span className="rounded-full border border-white/10 px-3 py-1">Garantía escrita de <b className="text-white">30 días</b></span>
+              <span className="rounded-full border border-white/10 px-3 py-1">Emitimos <b className="text-white">Factura C</b></span>
             </div>
           </div>
           {/* eslint-disable-next-line @next/next/no-img-element */}
