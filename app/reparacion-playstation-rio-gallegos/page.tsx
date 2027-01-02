@@ -1,11 +1,15 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { precioHdmiPs5 } from '@/lib/precios-panel'
 
 // Ruta: app/reparacion-playstation-rio-gallegos/page.tsx
 // Página NUEVA. No modifica nada existente del sitio.
 
 const WA = 'https://wa.me/5491156975880?text=Hola%20ElectroGamez!%20Tengo%20una%20PlayStation%20para%20reparar.'
 const PAGE_URL = 'https://electrogamez.ar/reparacion-playstation-rio-gallegos'
+
+// El precio del HDMI de PS5 sale de /admin/precios. Se refresca cada 5 minutos, y al instante al editarlo.
+export const revalidate = 300
 
 export const metadata: Metadata = {
   title: 'Reparación PS5 y PS4 en Río Gallegos | HDMI, luz azul, no enciende | ElectroGamez',
@@ -39,10 +43,10 @@ const ps4: Falla[] = [
   { nombre: 'Fuente y lectora', sintoma: 'No enciende con un pitido, o no lee los discos.', tipo: 'Reparación' },
 ]
 
-const precios = [
+const preciosBase = [
   { servicio: 'Diagnóstico y presupuesto escrito', consola: 'PS4 · PS5', precio: '$20.000*' },
   { servicio: 'Limpieza profunda + pasta térmica', consola: 'PS4 · PS5', precio: '$55.000' },
-  { servicio: 'Cambio de puerto HDMI', consola: 'PS5', precio: '$195.000' },
+  { servicio: 'Cambio de puerto HDMI', consola: 'PS5', precio: '$250.000' },
   { servicio: 'Cambio de puerto HDMI', consola: 'PS4', precio: 'Consultar' },
   { servicio: 'Luz azul / no enciende', consola: 'PS4 · PS5', precio: 'Según diagnóstico' },
 ]
@@ -127,7 +131,11 @@ function Consola({ titulo, modelos, fallas }: { titulo: string; modelos: string;
   )
 }
 
-export default function ReparacionPlayStationPage() {
+export default async function ReparacionPlayStationPage() {
+  const hdmiPs5 = await precioHdmiPs5()
+  const precios = preciosBase.map((p) =>
+    p.servicio === 'Cambio de puerto HDMI' && p.consola === 'PS5' ? { ...p, precio: hdmiPs5 } : p
+  )
   return (
     <main className="min-h-screen bg-[#0b0d14] text-gray-100">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
