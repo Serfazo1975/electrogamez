@@ -445,7 +445,7 @@ export default function Home({ initialApps = [], initialPrecios }: { initialApps
                   <span className="bg-gradient-to-r from-blue-400 via-cyan-300 to-blue-400 bg-clip-text text-transparent">otros no pueden</span>.
                 </h1>
                 <p className="text-gray-300 mb-6 max-w-lg leading-relaxed">
-                  Reparación a nivel componente de PlayStation y PC. Diagnóstico en 24h, garantía escrita y precios sin sorpresas.
+                  Reparación a nivel componente de PlayStation y PC. Diagnóstico en 24h, garantía escrita de 30 días y precios sin sorpresas.
                 </p>
                 <div className="flex flex-wrap gap-3 mb-6">
                   <a href="https://wa.me/5491156975880" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-500 hover:to-cyan-400 px-6 py-3 rounded-xl font-semibold transition-all shadow-lg shadow-blue-500/25">
@@ -609,8 +609,8 @@ export default function Home({ initialApps = [], initialPrecios }: { initialApps
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-5">
             {[
               { icon: <Clock className="w-6 h-6" />, title: 'Diagnóstico en 24h', desc: 'Te decimos qué tiene tu equipo y cuánto cuesta antes de empezar.' },
-              { icon: <Shield className="w-6 h-6" />, title: 'Garantía escrita', desc: 'Todas las reparaciones incluyen garantía por escrito.' },
-              { icon: <Zap className="w-6 h-6" />, title: 'Precios claros', desc: 'Sin sorpresas. El precio cotizado es el precio final.' },
+              { icon: <Shield className="w-6 h-6" />, title: 'Garantía escrita', desc: 'Todas las reparaciones incluyen garantía por escrito de 30 días.' },
+              { icon: <Zap className="w-6 h-6" />, title: 'Precios claros', desc: 'Sin sorpresas. El precio cotizado es el precio final. Emitimos Factura C.' },
               { icon: <Search className="w-6 h-6" />, title: 'Seguimiento online', desc: 'Controlá el estado de tu reparación desde el celular.' },
             ].map((item) => (
               <div key={item.title} className="bg-gray-900/60 border border-gray-800 rounded-2xl p-6 text-center hover:border-gray-700 transition-colors">

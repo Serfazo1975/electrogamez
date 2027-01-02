@@ -16,11 +16,11 @@ async function esAdmin(): Promise<boolean> {
 }
 
 const PRECIOS_DEFAULT = [
-  { id: 1, servicio: 'Diagnóstico completo', precio: '15.000', nota: 'Se descuenta si reparás con nosotros', icono: '🔍' },
-  { id: 2, servicio: 'Limpieza + pasta térmica', precio: '55.000', nota: 'PC, notebook o PlayStation', icono: '🧹' },
+  { id: 1, servicio: 'Diagnóstico completo', precio: '25.000', nota: 'Se descuenta si reparás con nosotros', icono: '🔍' },
+  { id: 2, servicio: 'Limpieza + pasta térmica', precio: '65.000', nota: 'PC, notebook o PlayStation', icono: '🧹' },
   { id: 3, servicio: 'HDMI PlayStation 5', precio: '250.000', nota: 'Microsoldadura, garantía escrita', icono: '🎮' },
-  { id: 4, servicio: 'Cambio de pantalla notebook', precio: '155.000', nota: 'Incluye pantalla e instalación', icono: '💻' },
-  { id: 5, servicio: 'Instalación Windows + drivers', precio: '65.000', nota: 'Licencia original opcional', icono: '🪟' },
+  { id: 4, servicio: 'Cambio de pantalla notebook', precio: '175.000', nota: 'Incluye pantalla e instalación', icono: '💻' },
+  { id: 5, servicio: 'Instalación Windows y Paquete Office + Drivers', precio: '85.000', nota: 'Licencia original opcional', icono: '🪟' },
   { id: 6, servicio: 'Soporte técnico empresas', precio: 'A convenir', nota: 'Servidores, redes, UPS', icono: '🏢' },
 ];
 
@@ -68,7 +68,11 @@ export async function PUT(req: NextRequest) {
       JSON.stringify(precios)
     );
     revalidatePath('/') // la portada muestra el precio nuevo al instante
-    revalidatePath('/reparacion-playstation-rio-gallegos') // y la página de PlayStation también
+    // y las páginas de servicio también
+    revalidatePath('/reparacion-playstation-rio-gallegos')
+    revalidatePath('/reparacion-pc-rio-gallegos')
+    revalidatePath('/reparacion-notebook-rio-gallegos')
+    revalidatePath('/mantenimiento-pc-rio-gallegos')
     return NextResponse.json({ ok: true, precios });
   } catch (e: any) {
     return NextResponse.json({ error: e.message }, { status: 500 });

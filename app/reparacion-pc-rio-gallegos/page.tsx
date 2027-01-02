@@ -1,7 +1,12 @@
 import type { Metadata } from 'next'
-import PaginaServicio, { servicioJsonLd, type ServicioData } from '@/components/PaginaServicio'
+import PaginaServicio, { conPreciosPanel, servicioJsonLd, type ServicioData } from '@/components/PaginaServicio'
+import { preciosPanel } from '@/lib/precios-panel'
 
 // Ruta: app/reparacion-pc-rio-gallegos/page.tsx — PÁGINA NUEVA
+
+// Diagnóstico, limpieza y Windows salen de /admin/precios (los de abajo con "panel").
+// Se refrescan cada 5 minutos, y al instante al editarlos.
+export const revalidate = 300
 
 const d: ServicioData = {
   "slug": "reparacion-pc-rio-gallegos",
@@ -47,15 +52,18 @@ const d: ServicioData = {
   "precios": [
     {
       "servicio": "Diagnóstico completo y presupuesto escrito",
-      "precio": "$20.000*"
+      "precio": "$25.000*",
+      "panel": "diagnostico"
     },
     {
-      "servicio": "Instalación de Windows + drivers",
-      "precio": "$65.000"
+      "servicio": "Instalación de Windows, paquete Office y drivers",
+      "precio": "$85.000",
+      "panel": "windows"
     },
     {
       "servicio": "Limpieza + pasta térmica",
-      "precio": "$55.000"
+      "precio": "$65.000",
+      "panel": "limpieza"
     },
     {
       "servicio": "Cambio de componentes",
@@ -77,7 +85,11 @@ const d: ServicioData = {
     },
     {
       "q": "¿Tiene garantía?",
-      "a": "Todas las reparaciones incluyen garantía por escrito sobre el trabajo realizado y el repuesto colocado."
+      "a": "Todas las reparaciones incluyen garantía por escrito de 30 días sobre el trabajo realizado y el repuesto colocado."
+    },
+    {
+      "q": "¿Hacen factura?",
+      "a": "Sí, emitimos Factura C por las reparaciones y los productos."
     },
     {
       "q": "¿Atienden a domicilio?",
@@ -90,11 +102,11 @@ const d: ServicioData = {
 
 export const metadata: Metadata = {
   title: "Reparación de PC en Río Gallegos | No enciende, lenta, Windows | ElectroGamez",
-  description: "Reparación de computadoras de escritorio en Río Gallegos: diagnóstico, cambio de componentes, instalación de Windows y optimización. Diagnóstico en 24h y garantía escrita.",
+  description: "Reparación de computadoras de escritorio en Río Gallegos: diagnóstico, cambio de componentes, instalación de Windows y optimización. Diagnóstico en 24h y garantía escrita de 30 días.",
   alternates: { canonical: 'https://electrogamez.ar/reparacion-pc-rio-gallegos' },
   openGraph: {
     title: "Reparación de PC en Río Gallegos | No enciende, lenta, Windows | ElectroGamez",
-    description: "Reparación de computadoras de escritorio en Río Gallegos: diagnóstico, cambio de componentes, instalación de Windows y optimización. Diagnóstico en 24h y garantía escrita.",
+    description: "Reparación de computadoras de escritorio en Río Gallegos: diagnóstico, cambio de componentes, instalación de Windows y optimización. Diagnóstico en 24h y garantía escrita de 30 días.",
     url: 'https://electrogamez.ar/reparacion-pc-rio-gallegos',
     siteName: 'ElectroGamez',
     locale: 'es_AR',
@@ -103,6 +115,7 @@ export const metadata: Metadata = {
   },
 }
 
-export default function ReparacionPcPage() {
-  return <PaginaServicio d={d} jsonLd={servicioJsonLd(d, "Reparación de PC de escritorio")} />
+export default async function ReparacionPcPage() {
+  const datos = conPreciosPanel(d, await preciosPanel())
+  return <PaginaServicio d={datos} jsonLd={servicioJsonLd(d, "Reparación de PC de escritorio")} />
 }

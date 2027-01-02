@@ -12,11 +12,11 @@ interface Precio {
 }
 
 const FALLBACK: Precio[] = [
-  { id: 1, servicio: 'Diagnóstico completo', precio: '15.000', nota: 'Se descuenta si reparás con nosotros', icono: '🔍' },
-  { id: 2, servicio: 'Limpieza + pasta térmica', precio: '55.000', nota: 'PC, notebook o PlayStation', icono: '🧹' },
+  { id: 1, servicio: 'Diagnóstico completo', precio: '25.000', nota: 'Se descuenta si reparás con nosotros', icono: '🔍' },
+  { id: 2, servicio: 'Limpieza + pasta térmica', precio: '65.000', nota: 'PC, notebook o PlayStation', icono: '🧹' },
   { id: 3, servicio: 'HDMI PlayStation 5', precio: '250.000', nota: 'Microsoldadura, garantía escrita', icono: '🎮' },
-  { id: 4, servicio: 'Cambio de pantalla notebook', precio: '155.000', nota: 'Incluye pantalla e instalación', icono: '💻' },
-  { id: 5, servicio: 'Instalación Windows + drivers', precio: '65.000', nota: 'Licencia original opcional', icono: '🪟' },
+  { id: 4, servicio: 'Cambio de pantalla notebook', precio: '175.000', nota: 'Incluye pantalla e instalación', icono: '💻' },
+  { id: 5, servicio: 'Instalación Windows y Paquete Office + Drivers', precio: '85.000', nota: 'Licencia original opcional', icono: '🪟' },
   { id: 6, servicio: 'Soporte técnico empresas', precio: 'A convenir', nota: 'Servidores, redes, UPS', icono: '🏢' },
 ];
 
